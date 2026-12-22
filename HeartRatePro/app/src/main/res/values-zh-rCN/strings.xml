@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heart Rate Analytics Pro</string>
+    <string name="main_title">Heart Rate Pro</string>
+    <string name="history_title">训练历史</string>
+    <string name="detail_title">训练详情</string>
+
+    <string name="no_device">未选择传感器</string>
+    <string name="not_connected">未连接</string>
+    <string name="connecting">正在连接…</string>
+    <string name="connected">已连接</string>
+    <string name="reconnecting">正在重新连接…</string>
+    <string name="scan">查找传感器</string>
+    <string name="disconnect">断开连接</string>
+    <string name="device_dialog_title">选择传感器</string>
+    <string name="scanning">正在搜索设备…</string>
+    <string name="scan_empty">未找到设备。请确认传感器已开启并在附近。</string>
+    <string name="scan_bluetooth_off">蓝牙已关闭</string>
+    <string name="scan_permission_denied">需要蓝牙扫描权限</string>
+    <string name="close">关闭</string>
+    <string name="device_rssi">RSSI %1$d dBm</string>
+
+    <string name="hr_unit">次/分</string>
+    <string name="hr_placeholder">—</string>
+    <string name="zone_none">心率区间 —</string>
+    <string name="zone_0">静息</string>
+    <string name="zone_1">1 区 · 热身</string>
+    <string name="zone_2">2 区 · 轻松</string>
+    <string name="zone_3">3 区 · 节奏</string>
+    <string name="zone_4">4 区 · 阈值</string>
+    <string name="zone_5">5 区 · 极限</string>
+
+    <string name="zone_short_0">静息</string>
+    <string name="zone_short_1">1 区</string>
+    <string name="zone_short_2">2 区</string>
+    <string name="zone_short_3">3 区</string>
+    <string name="zone_short_4">4 区</string>
+    <string name="zone_short_5">5 区</string>
+    <string name="zone_range_below">&lt; %1$d 次/分</string>
+    <string name="zone_range">%1$d–%2$d 次/分</string>
+    <string name="distance_km">%1$.2f 公里</string>
+    <string name="distance_m">%1$d 米</string>
+    <string name="chart_legend_pulse">心率</string>
+
+    <string name="realtime_chart_title">实时心率</string>
+    <string name="no_chart_data">暂无数据</string>
+    <string name="duration">时长</string>
+    <string name="average_hr">平均心率</string>
+    <string name="max_hr_short">最大</string>
+
+    <string name="start_workout">开始训练</string>
+    <string name="finish_workout">结束</string>
+    <string name="zones_title">心率区间</string>
+    <string name="settings_summary_auto">最大心率 %1$d（按年龄）· 静息心率 %2$d · 单圈 %3$d 米</string>
+    <string name="settings_summary_manual">最大心率 %1$d（手动）· 静息心率 %2$d · 单圈 %3$d 米</string>
+    <string name="settings_button">个人资料与区间</string>
+    <string name="settings_dialog_title">心率区间</string>
+    <string name="settings_max_hr">最大心率（Max HR）</string>
+    <string name="settings_rhr">静息心率（RHR）</string>
+    <string name="settings_hint">Karvonen 区间：按心率储备（最大心率 − 静息心率）的 50–60%、60–70%、70–80%、80–90%、90–100% 计算。</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="invalid_hr">请输入有效数值（最大心率 100–230，静息心率 30–120）</string>
+
+    <string name="history_empty">还没有训练记录。\n连接传感器并开始第一次记录。</string>
+    <string name="session_meta">%1$s · 平均 %2$s · 最大 %3$s</string>
+    <string name="session_records">记录数：%1$d</string>
+    <string name="session_details_meta">%1$s · %2$d 条记录</string>
+    <string name="zone_distribution">%1$s</string>
+    <string name="share_csv">分享 CSV</string>
+    <string name="share_chart">分享图表</string>
+    <string name="share_chooser">分享训练</string>
+    <string name="csv_ready">CSV 已保存：%1$s</string>
+    <string name="csv_error">无法保存 CSV</string>
+    <string name="chart_error">无法生成图表图片</string>
+    <string name="no_records">没有记录</string>
+    <string name="date_pattern">yyyy年M月d日, HH:mm</string>
+
+    <string name="notification_channel_name">心率监测</string>
+    <string name="notification_channel_description">静默后台心率记录</string>
+    <string name="notification_title">Heart Rate Pro</string>
+    <string name="notification_waiting">正在等待传感器数据</string>
+    <string name="notification_hr">心率：%1$d 次/分</string>
+    <string name="notification_hr_zone">心率：%1$d 次/分 · %2$s</string>
+    <string name="notification_text_running">正在记录训练</string>
+    <string name="notification_text_connected">传感器已连接</string>
+
+    <string name="health_connect_unavailable">此设备不支持 Health Connect</string>
+    <string name="health_connect_permission_denied">没有 Health Connect 权限</string>
+    <string name="health_connect_synced">数据已发送到 Health Connect</string>
+    <string name="health_connect_sync_error">无法同步到 Health Connect</string>
+
+    <!-- Greeting / laps -->
+    <string name="greeting_default">你好！</string>
+    <string name="greeting_named">你好，%1$s</string>
+    <string name="laps_title">圈数</string>
+    <string name="lap_button">记圈</string>
+    <string name="lap_info_idle">单圈 %1$d 米 · 用「记圈」按钮或蓝牙遥控器标记</string>
+    <string name="lap_info_no_laps">单圈 %1$d 米 · 暂无圈</string>
+    <string name="lap_info_running">第 %1$d 圈 · %2$s · 上一圈 %3$s</string>
+    <string name="notification_lap">第 %1$d 圈 · %2$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">个人资料</string>
+    <string name="profile_section_person">关于我</string>
+    <string name="profile_name">姓名</string>
+    <string name="profile_age">年龄</string>
+    <string name="profile_height">身高，厘米</string>
+    <string name="profile_weight">体重，公斤</string>
+    <string name="profile_section_zones">心率区间</string>
+    <string name="profile_max_hr_auto">按年龄估算最大心率（Tanaka）</string>
+    <string name="profile_activity">训练水平</string>
+    <string name="activity_low">低</string>
+    <string name="activity_medium">中</string>
+    <string name="activity_high">高</string>
+    <string name="profile_zones_hint">Karvonen 区间：静息心率 + 储备的一定比例（最大心率 − 静息心率）。训练水平会移动边界：新手更早进入区间，训练有素者更晚。</string>
+    <string name="profile_section_laps">圈与遥控器</string>
+    <string name="profile_lap_length">单圈长度，米</string>
+    <string name="profile_lap_keys">用蓝牙遥控器按键记圈</string>
+    <string name="profile_lap_keys_hint">自拍遥控器会以键盘身份连接手机，发送音量或回车键。记录训练时按下即记圈，其余时间按键照常工作。</string>
+    <string name="profile_bmi">BMI：%1$.1f · %2$s</string>
+    <string name="bmi_low">偏瘦</string>
+    <string name="bmi_normal">正常</string>
+    <string name="bmi_high">超重</string>
+    <string name="bmi_obese">肥胖</string>
+    <string name="profile_preview_auto">最大心率 %1$d — 按年龄（%2$d 岁）</string>
+    <string name="profile_preview_manual">最大心率 %1$d — 手动设置</string>
+    <string name="profile_error_age">年龄 10–100</string>
+    <string name="profile_error_height">身高 100–230 厘米</string>
+    <string name="profile_error_weight">体重 30–250 公斤</string>
+    <string name="profile_error_rhr">静息心率 30–120</string>
+    <string name="profile_error_max_hr">最大心率 100–230</string>
+    <string name="profile_error_lap">单圈长度 20–5000 米</string>
+    <string name="profile_error_name">姓名最多 40 个字符</string>
+    <string name="profile_fix_errors">请检查标记的字段</string>
+    <string name="profile_saved">个人资料已保存</string>
+
+    <!-- Session laps -->
+    <string name="detail_section_laps">圈</string>
+    <string name="detail_laps_summary">%1$d · %2$s</string>
+    <string name="detail_laps_none">未标记圈</string>
+    <string name="lap_row">第 %1$d 圈 · %2$s · 平均 %3$d 次/分</string>
+    <string name="share_laps">分享圈数据</string>
+    <string name="kcal_value">%1$d 千卡</string>
+    <string name="detail_meta_with_kcal">%1$s · %2$d 条记录 · %3$s</string>
+
+    <!-- App language -->
+    <string name="language_title">界面语言</string>
+    <string name="language_system">跟随系统</string>
+
+    <!-- BLE remote help -->
+    <string name="remote_help_title">记圈遥控器</string>
+    <string name="remote_help_link">如何连接遥控器</string>
+    <string name="remote_help_scheme_title">工作原理</string>
+    <string name="remote_help_scheme_caption">遥控器按键 → 手机接收按键 → 训练中记录一圈的时间与距离。</string>
+    <string name="remote_help_diagram_remote">遥控器</string>
+    <string name="remote_help_diagram_remote_hint">BLE 按键</string>
+    <string name="remote_help_diagram_phone">手机</string>
+    <string name="remote_help_diagram_phone_hint">应用在前台</string>
+    <string name="remote_help_diagram_lap">圈</string>
+    <string name="remote_help_diagram_lap_hint">分段与心率</string>
+    <string name="remote_help_arrow">→</string>
+    <string name="remote_help_connect_title">如何连接</string>
+    <string name="remote_help_step_remote">遥控器</string>
+    <string name="remote_help_connect_step1">1. 打开遥控器：多数型号按键即唤醒，有些带 iOS/Android 切换开关，两种模式都可以。</string>
+    <string name="remote_help_connect_step2">2. 在手机设置里配对：蓝牙 → 「配对新设备」→ 选择遥控器（AB Shutter、Selfie、BT Remote、「按钮」）。不需要在应用里搜索，它不是心率传感器。</string>
+    <string name="remote_help_connect_step3">3. 打开应用「个人资料」，开启「用蓝牙遥控器按键记圈」，然后开始训练，每跑完一圈按一次。</string>
+    <string name="remote_help_open_settings">打开蓝牙设置</string>
+    <string name="remote_help_how_title">按下按键会发生什么</string>
+    <string name="remote_help_how_body">• 遥控器以键盘身份出现，发送音量、回车、相机或耳机按键，应用都能识别。\n• 记录训练且应用在前台时，按一次记一圈：从开始的时间、分段、累计距离和该段平均心率。\n• 一次按键记一圈；1.2 秒内的重复按键会被忽略，避免按键抖动产生多余圈。\n• 训练之外按键照常工作：调节音量或拍照。\n• 通知栏会显示上一圈，手机可以放在口袋里。</string>
+    <string name="remote_help_faq_title">如果不起作用</string>
+    <string name="remote_help_faq_body">• 蓝牙里找不到遥控器 — 切换遥控器上的 iOS/Android 模式，检查电池并靠近手机。\n• 按键只改音量、不记圈 — 在个人资料里打开开关，并确认训练已经开始。\n• 完全没反应 — 手机需解锁且应用在前台：Android 不会把这类按键送给后台应用。\n• 不要把遥控器当作心率传感器在应用里连接，它只发送按键。\n• 按键代码不标准 — 告诉我们遥控器型号，我们会加入支持列表。</string>
+    <string name="remote_help_done">知道了</string>
+</resources>

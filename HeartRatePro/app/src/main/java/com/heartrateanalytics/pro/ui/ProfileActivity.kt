@@ -6,7 +6,6 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.LocaleListCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.heartrateanalytics.pro.R
@@ -20,7 +19,7 @@ import com.heartrateanalytics.pro.util.PulseZoneCalculator
  * training level -> derived max HR and Karvonen zones, plus lap length and the
  * "BLE remote marks a lap" switch.
  */
-class ProfileActivity : AppCompatActivity() {
+class ProfileActivity : BaseActivity() {
 
     private lateinit var binding: ActivityProfileBinding
     private lateinit var settings: HrSettings
@@ -30,6 +29,7 @@ class ProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets(binding.root)
         settings = HrSettings(this)
 
         binding.toolbarProfile.setNavigationOnClickListener { finish() }
@@ -70,6 +70,7 @@ class ProfileActivity : AppCompatActivity() {
         val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         return when {
             tags.isEmpty() -> getString(R.string.language_system)
+            tags.startsWith("zh") -> "中文（简体）"
             tags.startsWith("en") -> "English"
             else -> "Русский"
         }
@@ -79,17 +80,24 @@ class ProfileActivity : AppCompatActivity() {
         val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         val selected = when {
             tags.isEmpty() -> 0
+            tags.startsWith("zh") -> 3
             tags.startsWith("en") -> 2
             else -> 1
         }
-        val labels = arrayOf(getString(R.string.language_system), "Русский", "English")
+        val labels = arrayOf(
+            getString(R.string.language_system),
+            "Русский",
+            "English",
+            "中文（简体）"
+        )
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.language_title)
             .setSingleChoiceItems(labels, selected) { dialog, which ->
                 val locales = when (which) {
                     0 -> LocaleListCompat.getEmptyLocaleList()
                     1 -> LocaleListCompat.forLanguageTags("ru")
-                    else -> LocaleListCompat.forLanguageTags("en")
+                    2 -> LocaleListCompat.forLanguageTags("en")
+                    else -> LocaleListCompat.forLanguageTags("zh-CN")
                 }
                 AppCompatDelegate.setApplicationLocales(locales)
                 dialog.dismiss()

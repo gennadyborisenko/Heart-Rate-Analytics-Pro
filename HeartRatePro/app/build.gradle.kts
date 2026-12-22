@@ -18,14 +18,14 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.heartrateanalytics.pro"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.heartrateanalytics.pro"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 5
-        versionName = "1.3.0"
+        targetSdk = 36
+        versionCode = 6
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -101,9 +101,7 @@ dependencies {
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 
     // Health Connect
-    // Stable 1.1.0 requires compileSdk 36 + AGP 8.9.1+, which this project does not target yet.
-    // alpha06 is the newest build that still works with compileSdk 34 / AGP 8.2.2.
-    implementation("androidx.health.connect:connect-client:1.1.0-alpha06")
+    implementation("androidx.health.connect:connect-client:1.1.0")
 
     // Tests
     testImplementation("junit:junit:4.13.2")

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord as HcHeartRateRecord
+import androidx.health.connect.client.records.metadata.Metadata
 import com.heartrateanalytics.pro.data.HeartRateRecord
 import java.time.Instant
 import java.time.ZoneOffset
@@ -50,6 +51,7 @@ object HealthConnectManager {
             val hcRecords = records.map { r ->
                 val time = Instant.ofEpochMilli(r.timestamp)
                 HcHeartRateRecord(
+                    metadata = Metadata.unknownRecordingMethod(),
                     startTime = time,
                     startZoneOffset = zoneOffset,
                     endTime = time,

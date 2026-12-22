@@ -13,6 +13,7 @@ style.
 | UI | Material Components 1.11 (M3), ViewBinding, MPAndroidChart 3.1.0 |
 | Architecture | MVVM, Coroutines / StateFlow |
 | Storage | Room 2.6.1 (`sessions`, `heart_rate_records`, `laps`) |
+| SDK | compileSdk/targetSdk 36, minSdk 26, edge-to-edge insets via `BaseActivity` |
 | Integrations | Health Connect `connect-client` 1.1.0-alpha06 |
 | Background | Foreground service (`connectedDevice`), silent `IMPORTANCE_LOW` notification |
 
@@ -58,15 +59,16 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
 ## Localization
 
 All user-visible text lives in resources: `res/values/strings.xml` (Russian, the
-default) and `res/values-en/strings.xml` (English). Nothing is hard-coded in Kotlin —
+default), `res/values-en/strings.xml` (English) and `res/values-zh-rCN/strings.xml`
+(Simplified Chinese). Nothing is hard-coded in Kotlin —
 zone names, chart labels, distances, dates, kcal and BMI go through `UiText`, which
 formats with the app configuration locale (`resources.configuration.locales[0]`)
 instead of the process default.
 
 Per-app language:
 
-* `res/xml/locales_config.xml` lists `ru` and `en`; the manifest references it via
-  `android:localeConfig`.
+* `res/xml/locales_config.xml` lists `ru`, `en` and `zh-CN`; the manifest references it
+  via `android:localeConfig`.
 * The picker (Profile → «Язык интерфейса» / “App language”) calls
   `AppCompatDelegate.setApplicationLocales(...)`, and
   `AppLocalesMetadataHolderService` with `autoStoreLocales=true` keeps the choice
@@ -77,7 +79,9 @@ Adding a language = new `values-<tag>/strings.xml` with the same keys plus one
 
 ## Build
 
-Requirements: JDK 17+, Android SDK with platform 34 and build-tools 34.0.0.
+Requirements: JDK 17+, Android SDK with platform **36** and build-tools 36.0.0,
+Gradle 8.13 (wrapper), AGP 8.13.2. `compileSdk`/`targetSdk` are 36 — Google Play
+rejects new uploads that target less than API 36 since 31 Aug 2026.
 
 ```bash
 cd HeartRatePro

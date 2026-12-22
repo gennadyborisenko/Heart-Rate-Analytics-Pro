@@ -3,11 +3,10 @@ package com.heartrateanalytics.pro.ui
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
-import androidx.appcompat.app.AppCompatActivity
 import com.heartrateanalytics.pro.databinding.ActivityRemoteHelpBinding
 
 /** In-app guide: how to pair a BLE camera remote and how lap marking works. */
-class RemoteHelpActivity : AppCompatActivity() {
+class RemoteHelpActivity : BaseActivity() {
 
     private lateinit var binding: ActivityRemoteHelpBinding
 
@@ -15,6 +14,7 @@ class RemoteHelpActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityRemoteHelpBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets(binding.root)
 
         binding.toolbarRemoteHelp.setNavigationOnClickListener { finish() }
         binding.btnRemoteHelpDone.setOnClickListener { finish() }
