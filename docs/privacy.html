@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — Heart Rate Analytics Pro</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         color: #202124; background: #F8F9FA; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; }
+  .updated { color: #5F6368; font-size: 14px; margin-bottom: 24px; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .card { background: #fff; border: 1px solid #E8EAED; border-radius: 20px; padding: 20px 24px; }
+  .en { margin-top: 40px; }
+  code { background: #F1F3F4; padding: 1px 5px; border-radius: 6px; font-size: 14px; }
+  a { color: #1A73E8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Политика конфиденциальности</h1>
+  <div class="updated">Приложение «Heart Rate Analytics Pro» · обновлено 22 декабря 2026 г.</div>
+
+  <div class="card">
+    <p>Настоящая политика описывает, какие данные обрабатывает приложение
+      <strong>Heart Rate Analytics Pro</strong> (пакет <code>com.heartrateanalytics.pro</code>),
+      где они хранятся и как их удалить.</p>
+
+    <h2>1. Какие данные обрабатываются</h2>
+    <ul>
+      <li><strong>Профиль пользователя</strong>: имя (необязательно), возраст, рост, вес,
+        уровень подготовки, пульс в покое, длина круга. Вводится вручную и нужно для
+        расчёта пульсовых зон, ИМТ и оценки энергозатрат.</li>
+      <li><strong>Данные датчика пульса</strong>: частота сердечных сокращений, время
+        измерения, номер пульсовой зоны, отметки кругов (сплиты, дистанция).</li>
+      <li><strong>Технические данные Bluetooth</strong>: имя и адрес датчика и кнопок
+        пульта — только для подключения к выбранному устройству.</li>
+    </ul>
+
+    <h2>2. Где хранятся данные</h2>
+    <p>Все данные хранятся <strong>локально на устройстве</strong>: профиль — в настройках
+      приложения, тренировки — в локальной базе данных, экспортированные файлы — во
+      внутренней памяти приложения. Приложение не имеет серверов и не передаёт данные
+      разработчику или третьим лицам.</p>
+
+    <h2>3. Передача в Google Health Connect</h2>
+    <p>Если пользователь явно разрешил доступ, после завершения тренировки записанные
+      значения пульса отправляются в приложение <strong>Health Connect</strong>
+      (на устройстве). Разрешение можно отозвать в системных настройках Health Connect
+      в любой момент; приложение продолжит работать без синхронизации.</p>
+
+    <h2>4. Разрешения и зачем они нужны</h2>
+    <ul>
+      <li><code>BLUETOOTH_SCAN</code>, <code>BLUETOOTH_CONNECT</code> — поиск и подключение
+        датчика пульса и Bluetooth-пульта.</li>
+      <li><code>ACCESS_FINE_LOCATION</code> — только на Android 11 и ниже, этого требует
+        система для поиска Bluetooth-устройств. Местоположение не сохраняется.</li>
+      <li><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_CONNECTED_DEVICE</code> —
+        запись тренировки при выключенном экране.</li>
+      <li><code>POST_NOTIFICATIONS</code> — тихое уведомление с текущим пульсом; без него
+        приложение работает, но уведомление не показывается.</li>
+      <li><code>health.READ_HEART_RATE</code>, <code>health.WRITE_HEART_RATE</code> —
+        синхронизация с Health Connect по желанию пользователя.</li>
+    </ul>
+    <p>Приложение не запрашивает доступ к контактам, камере, микрофону, файлам, SMS и
+      не использует рекламные идентификаторы.</p>
+
+    <h2>5. Аналитика, реклама, сторонние SDK</h2>
+    <p>Приложение не содержит рекламы, аналитических и трекинговых SDK, не собирает
+      статистику использования и не передаёт данные за пределы устройства.</p>
+
+    <h2>6. Срок хранения и удаление</h2>
+    <p>Данные хранятся, пока приложение установлено. Удалить отдельную тренировку или
+      профиль можно в приложении, полностью — удалив приложение (все данные стираются
+      вместе с ним) либо очистив данные в системных настройках Android.</p>
+
+    <h2>7. Дети</h2>
+    <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них
+      осознанно.</p>
+
+    <h2>8. Медицинская оговорка</h2>
+    <p>Приложение является фитнес-инструментом, а не медицинским изделием. Пульсовые
+      зоны рассчитываются по формулам (Karvonen, Tanaka) и носят рекомендательный
+      характер; они не заменяют консультацию врача.</p>
+
+    <h2>9. Изменения политики</h2>
+    <p>Актуальная версия всегда доступна на этой странице; дата обновления указана выше.</p>
+
+    <h2>10. Контакты</h2>
+    <p>По вопросам обработки данных: <a href="mailto:gennady.val.borisenko@gmail.com">gennady.val.borisenko@gmail.com</a>.</p>
+  </div>
+
+  <div class="card en">
+    <h2>Privacy Policy (English)</h2>
+    <p><strong>Heart Rate Analytics Pro</strong> (<code>com.heartrateanalytics.pro</code>)
+      stores everything locally on the device. It has no backend and sends no data to the
+      developer or any third party.</p>
+    <ul>
+      <li><strong>Profile</strong> (name, age, height, weight, training level, resting HR,
+        lap length) is used to compute heart-rate zones, BMI and energy estimates.</li>
+      <li><strong>Heart-rate recordings</strong> (bpm, timestamps, zones, lap splits) are kept
+        in a local database and exported to CSV files in the app's private storage.</li>
+      <li><strong>Bluetooth</strong> names/addresses are used only to connect to the chosen
+        sensor or remote.</li>
+      <li>With explicit permission, finished workouts are written to <strong>Health
+        Connect</strong> on the device; the permission can be revoked at any time.</li>
+      <li>No ads, no analytics, no tracking SDKs, no advertising identifiers.</li>
+      <li>Data lives as long as the app is installed; uninstalling (or clearing app data)
+        deletes it.</li>
+      <li>The app is a fitness tool, not a medical device; zones are estimates.</li>
+    </ul>
+    <p>Contact: <a href="mailto:gennady.val.borisenko@gmail.com">gennady.val.borisenko@gmail.com</a></p>
+  </div>
+</main>
+</body>
+</html>

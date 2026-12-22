@@ -117,6 +117,14 @@ assemble an installable APK.
 * On finish the session is uploaded to Health Connect when the write permission is
   granted (permission is requested when the workout starts).
 
+## Publishing
+
+Store assets and the step-by-step card text live in `store/` and
+[`PUBLISH-RUSTORE.md`](PUBLISH-RUSTORE.md): 512×512 icon, 1080×1920 screenshots,
+ready short/full descriptions, category, age rating and moderation notes.
+Privacy policy (RU + EN) is in `docs/privacy.html` and is meant to be served with
+GitHub Pages (Settings → Pages → `main` / `/docs`).
+
 ## Permissions
 
 `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT` (Android 12+), legacy `BLUETOOTH`/`BLUETOOTH_ADMIN`
