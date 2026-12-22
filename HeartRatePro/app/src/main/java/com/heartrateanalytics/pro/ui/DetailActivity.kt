@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -13,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.data.HeartRateRecord
+import com.heartrateanalytics.pro.data.LapEntity
 import com.heartrateanalytics.pro.databinding.ActivityDetailBinding
 import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HrSettings
@@ -44,6 +47,7 @@ class DetailActivity : AppCompatActivity() {
 
         binding.btnShareCsv.setOnClickListener { shareCsv() }
         binding.btnShareChart.setOnClickListener { shareChart() }
+        binding.btnShareLaps.setOnClickListener { shareLaps() }
 
         viewModel.load(sessionId)
 
@@ -57,19 +61,26 @@ class DetailActivity : AppCompatActivity() {
                         return@collect
                     }
                     currentRecords = state.records
-                    render(state.session, state.records)
+                    render(state.session, state.records, state.laps)
                 }
             }
         }
     }
 
-    private fun render(session: com.heartrateanalytics.pro.data.SessionEntity, records: List<HeartRateRecord>) {
-        val calc = PulseZoneCalculator(HrSettings(this).maxHr, HrSettings(this).rhr)
+    private fun render(
+        session: com.heartrateanalytics.pro.data.SessionEntity,
+        records: List<HeartRateRecord>,
+        laps: List<LapEntity>
+    ) {
+        val settings = HrSettings(this)
+        val calc = settings.zoneCalculator()
         binding.tvDetailDate.text = CsvExporter.formatDateTime(session.startedAt)
+        val kcal = CsvExporter.estimatedKcal(records, settings.weightKg)
         binding.tvDetailMeta.text = getString(
-            R.string.session_details_meta,
+            R.string.detail_meta_with_kcal,
             CsvExporter.formatDuration((session.endedAt - session.startedAt).coerceAtLeast(0)),
-            records.size
+            records.size,
+            getString(R.string.kcal_value, kcal)
         )
         binding.tvDetailDuration.text = CsvExporter.formatDuration(
             (session.endedAt - session.startedAt).coerceAtLeast(0)
@@ -89,6 +100,69 @@ class DetailActivity : AppCompatActivity() {
             binding.tvDetailMax.text = "—"
         }
         ChartHelper.renderSession(binding.chartDetail, records)
+        renderLaps(laps)
+    }
+
+    private fun renderLaps(laps: List<LapEntity>) {
+        binding.llLaps.removeAllViews()
+        if (laps.isEmpty()) {
+            binding.tvLapsSummary.text = getString(R.string.detail_laps_none)
+            binding.btnShareLaps.visibility = View.GONE
+            return
+        }
+        val totalMeters = laps.maxOf { it.distanceMeters }
+        binding.tvLapsSummary.text = getString(
+            R.string.detail_laps_summary,
+            laps.size,
+            distanceText(totalMeters)
+        )
+        binding.btnShareLaps.visibility = View.VISIBLE
+        for (lap in laps) {
+            val row = TextView(this).apply {
+                text = getString(
+                    R.string.lap_row,
+                    lap.number,
+                    CsvExporter.formatDuration(lap.splitMs),
+                    lap.avgHr
+                )
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 13f
+                setPadding(0, dp(6), 0, dp(6))
+            }
+            binding.llLaps.addView(row)
+        }
+    }
+
+    private fun distanceText(meters: Int): String =
+        if (meters >= 1000) {
+            String.format(java.util.Locale.getDefault(), "%.2f км", meters / 1000.0)
+        } else {
+            "$meters м"
+        }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    private fun shareLaps() {
+        val session = viewModel.state.value.session ?: return
+        val laps = viewModel.state.value.laps
+        if (laps.isEmpty()) {
+            Toast.makeText(this, R.string.detail_laps_none, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val file = try {
+            CsvExporter.exportLaps(this, session.id, laps)
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.csv_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.share_chooser)))
     }
 
     private fun buildZoneDistribution(

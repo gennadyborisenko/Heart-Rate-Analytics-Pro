@@ -51,7 +51,9 @@ object BleStateHolder {
             sessionId = sessionId,
             isRecording = true,
             sessionStartedAt = startedAt,
-            sampleCount = 0
+            sampleCount = 0,
+            lapCount = 0,
+            lastLapSplitMs = 0L
         )
     }
 
@@ -59,8 +61,14 @@ object BleStateHolder {
         _state.value = _state.value.copy(
             isRecording = false,
             sessionId = null,
-            sessionStartedAt = 0L
+            sessionStartedAt = 0L,
+            lapCount = 0,
+            lastLapSplitMs = 0L
         )
+    }
+
+    fun onLapMarked(lapCount: Int, splitMs: Long) {
+        _state.value = _state.value.copy(lapCount = lapCount, lastLapSplitMs = splitMs)
     }
 
     fun setFoundDevices(devices: List<BleDeviceItem>) {

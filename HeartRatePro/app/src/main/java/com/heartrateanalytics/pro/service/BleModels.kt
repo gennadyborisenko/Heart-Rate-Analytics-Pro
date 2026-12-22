@@ -35,5 +35,7 @@ data class BleState(
     val sessionId: Long? = null,
     val isRecording: Boolean = false,
     val sessionStartedAt: Long = 0L,
-    val sampleCount: Int = 0
+    val sampleCount: Int = 0,
+    val lapCount: Int = 0,
+    val lastLapSplitMs: Long = 0L
 )

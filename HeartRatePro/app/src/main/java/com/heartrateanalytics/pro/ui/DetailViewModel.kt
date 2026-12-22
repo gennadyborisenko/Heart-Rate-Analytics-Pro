@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.heartrateanalytics.pro.data.AppDatabase
 import com.heartrateanalytics.pro.data.HeartRateRecord
+import com.heartrateanalytics.pro.data.LapEntity
 import com.heartrateanalytics.pro.data.SessionEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,8 @@ import kotlinx.coroutines.launch
 data class DetailUiState(
     val loading: Boolean = true,
     val session: SessionEntity? = null,
-    val records: List<HeartRateRecord> = emptyList()
+    val records: List<HeartRateRecord> = emptyList(),
+    val laps: List<LapEntity> = emptyList()
 )
 
 class DetailViewModel(application: Application) : AndroidViewModel(application) {
@@ -28,7 +30,13 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val session = db.hrDao().getSession(sessionId)
             val records = db.hrDao().getRecordsForSession(sessionId)
-            _state.value = DetailUiState(loading = false, session = session, records = records)
+            val laps = db.hrDao().getLaps(sessionId)
+            _state.value = DetailUiState(
+                loading = false,
+                session = session,
+                records = records,
+                laps = laps
+            )
         }
     }
 }

@@ -60,4 +60,18 @@ interface HrDao {
 
     @Query("SELECT * FROM heart_rate_records WHERE sessionId = :sessionId ORDER BY timestamp ASC")
     suspend fun getRecordsBlocking(sessionId: Long): List<HeartRateRecord>
+
+    // ---- Laps ----
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLap(lap: LapEntity): Long
+
+    @Query("SELECT * FROM laps WHERE sessionId = :sessionId ORDER BY number ASC")
+    suspend fun getLaps(sessionId: Long): List<LapEntity>
+
+    @Query("SELECT * FROM laps WHERE sessionId = :sessionId ORDER BY number ASC")
+    fun observeLaps(sessionId: Long): Flow<List<LapEntity>>
+
+    @Query("DELETE FROM laps WHERE sessionId = :sessionId")
+    suspend fun deleteLaps(sessionId: Long)
 }

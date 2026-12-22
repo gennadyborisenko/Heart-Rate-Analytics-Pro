@@ -39,8 +39,9 @@
     <string name="start_workout">Начать тренировку</string>
     <string name="finish_workout">Завершить</string>
     <string name="zones_title">Пульсовые зоны</string>
-    <string name="settings_summary">Max HR %1$d · RHR %2$d</string>
-    <string name="settings_button">Настройки зон</string>
+    <string name="settings_summary_auto">Max HR %1$d (по возрасту) · RHR %2$d · круг %3$d м</string>
+    <string name="settings_summary_manual">Max HR %1$d (вручную) · RHR %2$d · круг %3$d м</string>
+    <string name="settings_button">Профиль и зоны</string>
     <string name="settings_dialog_title">Пульсовые зоны</string>
     <string name="settings_max_hr">Максимальный пульс (Max HR)</string>
     <string name="settings_rhr">Пульс в покое (RHR)</string>
@@ -76,4 +77,58 @@
     <string name="health_connect_permission_denied">Нет разрешения Health Connect</string>
     <string name="health_connect_synced">Данные отправлены в Health Connect</string>
     <string name="health_connect_sync_error">Не удалось синхронизировать с Health Connect</string>
+
+    <!-- Greeting / laps -->
+    <string name="greeting_default">Привет!</string>
+    <string name="greeting_named">Привет, %1$s</string>
+    <string name="laps_title">Круги</string>
+    <string name="lap_button">Круг</string>
+    <string name="lap_info_idle">Длина круга %1$d м · отмечайте кнопкой «Круг» или Bluetooth-пультом</string>
+    <string name="lap_info_no_laps">Длина круга %1$d м · кругов пока нет</string>
+    <string name="lap_info_running">Круг %1$d · %2$s · последний %3$s</string>
+    <string name="notification_lap">Круг %1$d · %2$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_section_person">О себе</string>
+    <string name="profile_name">Имя</string>
+    <string name="profile_age">Возраст</string>
+    <string name="profile_height">Рост, см</string>
+    <string name="profile_weight">Вес, кг</string>
+    <string name="profile_section_zones">Пульсовые зоны</string>
+    <string name="profile_max_hr_auto">Считать Max HR по возрасту (Танака)</string>
+    <string name="profile_activity">Уровень подготовки</string>
+    <string name="activity_low">Низкий</string>
+    <string name="activity_medium">Средний</string>
+    <string name="activity_high">Высокий</string>
+    <string name="profile_zones_hint">Зоны Карвонена: RHR + доля резерва (Max HR − RHR). Уровень подготовки сдвигает границы: у новичка зоны наступают раньше, у тренированного — позже.</string>
+    <string name="profile_section_laps">Круги и пульт</string>
+    <string name="profile_lap_length">Длина круга, м</string>
+    <string name="profile_lap_keys">Отмечать круг кнопкой Bluetooth-пульта</string>
+    <string name="profile_lap_keys_hint">Пульт для селфи подключается к телефону как клавиатура и отправляет громкость/Enter. Пока идёт запись, нажатие ставит круг; в остальное время кнопки работают как обычно.</string>
+    <string name="profile_bmi">ИМТ: %1$.1f · %2$s</string>
+    <string name="bmi_low">недостаточный вес</string>
+    <string name="bmi_normal">норма</string>
+    <string name="bmi_high">избыточный вес</string>
+    <string name="bmi_obese">ожирение</string>
+    <string name="profile_preview_auto">Max HR %1$d — по возрасту (%2$d лет)</string>
+    <string name="profile_preview_manual">Max HR %1$d — задан вручную</string>
+    <string name="profile_error_age">Возраст 10–100</string>
+    <string name="profile_error_height">Рост 100–230 см</string>
+    <string name="profile_error_weight">Вес 30–250 кг</string>
+    <string name="profile_error_rhr">Пульс в покое 30–120</string>
+    <string name="profile_error_max_hr">Max HR 100–230</string>
+    <string name="profile_error_lap">Длина круга 20–5000 м</string>
+    <string name="profile_error_name">Имя до 40 символов</string>
+    <string name="profile_fix_errors">Проверьте выделенные поля</string>
+    <string name="profile_saved">Профиль сохранён</string>
+
+    <!-- Session laps -->
+    <string name="detail_section_laps">Круги</string>
+    <string name="detail_laps_summary">%1$d · %2$s</string>
+    <string name="detail_laps_none">Круги не отмечены</string>
+    <string name="lap_row">Круг %1$d · %2$s · средний %3$d уд/мин</string>
+    <string name="share_laps">Поделиться кругами</string>
+    <string name="kcal_value">%1$d ккал</string>
+    <string name="detail_meta_with_kcal">%1$s · %2$d записей · %3$s</string>
 </resources>

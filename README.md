@@ -1,8 +1,9 @@
 # Heart Rate Analytics Pro
 
 Native Android app (Kotlin) for live heart-rate monitoring over Bluetooth Low Energy,
-workout recording, Karvonen pulse-zone analytics, CSV export, history archive and
-Google Health Connect sync. UI follows the Google Health / Material You (M3) style.
+workout recording, profile-based Karvonen pulse zones, lap tracking, CSV export, history
+archive and Google Health Connect sync. UI follows the Google Health / Material You (M3)
+style.
 
 ## Stack
 
@@ -11,7 +12,7 @@ Google Health Connect sync. UI follows the Google Health / Material You (M3) sty
 | Language | Kotlin 1.9.22 |
 | UI | Material Components 1.11 (M3), ViewBinding, MPAndroidChart 3.1.0 |
 | Architecture | MVVM, Coroutines / StateFlow |
-| Storage | Room 2.6.1 (`sessions`, `heart_rate_records`) |
+| Storage | Room 2.6.1 (`sessions`, `heart_rate_records`, `laps`) |
 | Integrations | Health Connect `connect-client` 1.1.0-alpha06 |
 | Background | Foreground service (`connectedDevice`), silent `IMPORTANCE_LOW` notification |
 
@@ -19,11 +20,34 @@ Project layout: `HeartRatePro/` (Gradle root, app module in `HeartRatePro/app`).
 
 ```
 HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
-├── data/      AppDatabase, HrDao, entities
-├── service/   BleService (scan / connect / reconnect / recording / notification)
-├── ui/        MainActivity, HistoryActivity, DetailActivity, ViewModels, adapters, chart
-└── util/      HealthConnectManager, PulseZoneCalculator, CsvExporter, HrSettings
+├── data/      AppDatabase (+migrations), HrDao, entities
+├── service/   BleService (scan / connect / reconnect / recording / laps / notification)
+├── ui/        MainActivity, ProfileActivity, HistoryActivity, DetailActivity, ViewModels
+└── util/      HrSettings, PulseZoneCalculator, HealthConnectManager, CsvExporter
 ```
+
+## Profile and zones
+
+* `ProfileActivity` opens automatically on first launch and from the main screen
+  (`Профиль и зоны`). Fields: name, age, height, weight, resting HR, training level,
+  lap length, "remote marks a lap" switch.
+* Max HR is estimated from age with the Tanaka formula `208 − 0.7 · age`, or set
+  manually (switch off). Resting HR is entered by the user.
+* Zones are Karvonen: `RHR + %·(MaxHR − RHR)`, with the percentage steps shifted by
+  the training level (beginner 45/55/65/75/85 %, medium 50/60/70/80/90 %,
+  trained 55/65/75/85/93 %).
+* BMI is shown in the profile; session details show an estimated energy spend
+  (MET per zone × weight × time).
+
+## Laps
+
+* Lap length (default 400 m) is configured in the profile.
+* A lap can be marked with the on-screen `Круг` button or with a BLE camera remote:
+  such remotes pair as HID keyboards and send volume/enter keys, which the app turns
+  into a lap while a session is recording.
+* Each lap stores split time, elapsed time, cumulative distance and average HR. The
+  session details screen lists the laps and exports `exports/laps_session_<id>.csv`
+  (`Lap,Elapsed,Split,DistanceMeters,AvgHr`).
 
 ## Build
 
@@ -33,7 +57,7 @@ Requirements: JDK 17+, Android SDK with platform 34 and build-tools 34.0.0.
 cd HeartRatePro
 ./gradlew assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleRelease            # signed when keystore.properties exists
-./gradlew testDebugUnitTest          # unit tests (Karvonen zones)
+./gradlew testDebugUnitTest          # zones, Tanaka estimate, laps CSV, kcal
 ```
 
 `local.properties` must point to the local SDK (`sdk.dir=...`); it is not tracked.
@@ -58,8 +82,8 @@ assemble an installable APK.
   discovered sensor; 10-second scan window, automatic reconnect with 5 s backoff.
 * Recording writes raw samples (`Timestamp, HeartRate, Zone`) into Room per `sessionId`
   and exports `exports/hr_session_<id>.csv` on finish.
-* Zones use Karvonen: `RHR + %·(MaxHR − RHR)`, defaults MaxHR 188 / RHR 60, editable
-  in the app.
+* Session auto-migrates the database to schema v2 (adds the `laps` table) without
+  losing recorded workouts.
 * On finish the session is uploaded to Health Connect when the write permission is
   granted (permission is requested when the workout starts).
 
@@ -67,5 +91,6 @@ assemble an installable APK.
 
 `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT` (Android 12+), legacy `BLUETOOTH`/`BLUETOOTH_ADMIN`
 and `ACCESS_FINE_LOCATION` (≤ Android 11), `FOREGROUND_SERVICE`,
-`FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`,
+`FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS` (optional — refusing it only
+hides the foreground notification),
 `health.READ_HEART_RATE` / `health.WRITE_HEART_RATE`.

@@ -17,6 +17,19 @@ data class HeartRateRecord(
     val zone: Int
 )
 
+@Entity(tableName = "laps", indices = [Index("sessionId")])
+data class LapEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val sessionId: Long,
+    val number: Int,
+    val timestamp: Long,
+    val elapsedMs: Long,
+    val splitMs: Long,
+    val distanceMeters: Int,
+    val avgHr: Int = 0
+)
+
 @Entity(tableName = "sessions")
 data class SessionEntity(
     @PrimaryKey(autoGenerate = true)

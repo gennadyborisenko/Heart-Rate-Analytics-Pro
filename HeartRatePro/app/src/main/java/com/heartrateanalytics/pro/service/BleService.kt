@@ -38,6 +38,7 @@ import androidx.core.content.ContextCompat
 import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.data.AppDatabase
 import com.heartrateanalytics.pro.data.HeartRateRecord as DbHeartRateRecord
+import com.heartrateanalytics.pro.data.LapEntity
 import com.heartrateanalytics.pro.data.SessionEntity
 import com.heartrateanalytics.pro.ui.MainActivity
 import com.heartrateanalytics.pro.util.CsvExporter
@@ -67,6 +68,7 @@ class BleService : Service() {
     private var sessionStartedAt: Long = 0L
     private var isRecording = false
     private var sampleCount = 0
+    private var lastLapAt = 0L
 
     private var isReconnectScheduled = false
     private val pendingReconnectRunnable = Runnable { reconnectNow() }
@@ -113,6 +115,7 @@ class BleService : Service() {
             ACTION_DISCONNECT -> disconnect(clearDevice = true)
             ACTION_START_SESSION -> startSession()
             ACTION_STOP_SESSION -> stopSessionAndSave()
+            ACTION_MARK_LAP -> markLapInternal()
             ACTION_STOP_SELF -> {
                 disconnect(clearDevice = true)
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -456,7 +459,7 @@ class BleService : Service() {
     private fun startSession() {
         if (isRecording) return
         ensureForegroundNotification()
-        zoneCalculator = PulseZoneCalculator(settings.maxHr, settings.rhr)
+        zoneCalculator = settings.zoneCalculator()
         val start = System.currentTimeMillis()
         scope.launch {
             val id = db.hrDao().insertSession(
@@ -464,10 +467,56 @@ class BleService : Service() {
             )
             sessionId = id
             sessionStartedAt = start
+            lastLapAt = start
             isRecording = true
             sampleCount = 0
             BleStateHolder.startSession(id, start)
             ensureForegroundNotification()
+        }
+    }
+
+    /**
+     * Marks a lap at the current moment: stores the split, cumulative distance and the
+     * average heart rate since the previous lap. Triggered by the on-screen button or by
+     * a BLE camera-remote key (volume/enter) forwarded from [MainActivity].
+     */
+    private fun markLapInternal() {
+        if (!isRecording) return
+        val sid = sessionId ?: return
+        val now = System.currentTimeMillis()
+        val lapNumber = BleStateHolder.state.value.lapCount + 1
+        val from = if (lastLapAt > 0L) lastLapAt else sessionStartedAt
+        val split = (now - from).coerceAtLeast(0L)
+        lastLapAt = now
+        BleStateHolder.onLapMarked(lapNumber, split)
+        updateForegroundNotification(
+            BleStateHolder.state.value.currentHr ?: 0,
+            BleStateHolder.state.value.currentZone
+        )
+
+        val distance = lapNumber * settings.lapLengthMeters
+        val elapsed = (now - sessionStartedAt).coerceAtLeast(0L)
+        scope.launch {
+            val samples = try {
+                db.hrDao().getRecordsForSession(sid).filter { it.timestamp in from..now }
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val avg = if (samples.isEmpty()) 0 else samples.map { it.heartRate }.average().toInt()
+            try {
+                db.hrDao().insertLap(
+                    LapEntity(
+                        sessionId = sid,
+                        number = lapNumber,
+                        timestamp = now,
+                        elapsedMs = elapsed,
+                        splitMs = split,
+                        distanceMeters = distance,
+                        avgHr = avg
+                    )
+                )
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -508,6 +557,7 @@ class BleService : Service() {
             sessionId = null
             sessionStartedAt = 0L
             sampleCount = 0
+            lastLapAt = 0L
             BleStateHolder.stopSession()
             ensureForegroundNotification()
         }
@@ -587,7 +637,15 @@ class BleService : Service() {
             else -> getString(R.string.notification_text_connected)
         }
         val subtitle = if (state.isRecording) {
-            getString(R.string.notification_text_running)
+            if (state.lapCount > 0) {
+                getString(
+                    R.string.notification_lap,
+                    state.lapCount,
+                    CsvExporter.formatDuration(state.lastLapSplitMs)
+                )
+            } else {
+                getString(R.string.notification_text_running)
+            }
         } else {
             null
         }
@@ -628,6 +686,7 @@ class BleService : Service() {
         const val ACTION_DISCONNECT = "com.heartrateanalytics.pro.action.DISCONNECT"
         const val ACTION_START_SESSION = "com.heartrateanalytics.pro.action.START_SESSION"
         const val ACTION_STOP_SESSION = "com.heartrateanalytics.pro.action.STOP_SESSION"
+        const val ACTION_MARK_LAP = "com.heartrateanalytics.pro.action.MARK_LAP"
         const val ACTION_STOP_SELF = "com.heartrateanalytics.pro.action.STOP_SELF"
 
         const val EXTRA_DEVICE_ADDRESS = "extra_device_address"
@@ -660,6 +719,11 @@ class BleService : Service() {
 
         fun stopSession(context: Context) {
             send(context, ACTION_STOP_SESSION)
+        }
+
+        /** Marks a lap during an active session (button in the UI or a BLE remote key). */
+        fun markLap(context: Context) {
+            send(context, ACTION_MARK_LAP)
         }
 
         fun stopSelf(context: Context) {

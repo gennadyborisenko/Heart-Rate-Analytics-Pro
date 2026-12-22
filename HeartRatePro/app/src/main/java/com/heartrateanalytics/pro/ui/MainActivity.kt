@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,18 +19,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputLayout
 import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.databinding.ActivityMainBinding
 import com.heartrateanalytics.pro.databinding.DialogDevicesBinding
-import com.heartrateanalytics.pro.databinding.DialogSettingsBinding
 import com.heartrateanalytics.pro.service.BleService
 import com.heartrateanalytics.pro.service.BleStateHolder
 import com.heartrateanalytics.pro.service.ConnectionState
 import com.heartrateanalytics.pro.service.HeartRateServiceUuids
 import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HealthConnectManager
-import com.heartrateanalytics.pro.util.PulseZoneCalculator
+import com.heartrateanalytics.pro.util.HrSettings
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -93,7 +92,32 @@ class MainActivity : AppCompatActivity() {
         }
         setupListeners()
         observeState()
+
+        if (!HrSettings(this).profileCompleted) {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
     }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshProfile()
+        renderState()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        // BLE camera remotes (selfie shutters) pair as HID keyboards and send
+        // volume/enter keys; while recording we treat them as "mark lap".
+        if (HrSettings(this).lapKeyEnabled &&
+            BleStateHolder.state.value.isRecording &&
+            keyCode in LAP_KEYS &&
+            (event?.repeatCount ?: 0) == 0
+        ) {
+            BleService.markLap(this)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     private fun setupListeners() {
         binding.btnScan.setOnClickListener {
             scanWithPermissions {
@@ -118,8 +142,12 @@ class MainActivity : AppCompatActivity() {
             BleService.stopSession(this)
         }
 
+        binding.btnLap.setOnClickListener {
+            BleService.markLap(this)
+        }
+
         binding.btnSettings.setOnClickListener {
-            showSettingsDialog()
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
     }
 
@@ -150,8 +178,7 @@ class MainActivity : AppCompatActivity() {
                     ChartHelper.renderLive(binding.chartRealtime, samples)
                 } }
                 launch { viewModel.tick.collect { renderState() } }
-                launch { viewModel.maxHr.collect { renderState() } }
-                launch { viewModel.rhr.collect { renderState() } }
+                launch { viewModel.profile.collect { renderState() } }
             }
         }
     }
@@ -159,7 +186,14 @@ class MainActivity : AppCompatActivity() {
     private fun renderState() {
         val state = BleStateHolder.state.value
         val samples = BleStateHolder.liveSamples.value
-        val zoneCalc = PulseZoneCalculator(viewModel.maxHr.value, viewModel.rhr.value)
+        val profile = viewModel.profile.value
+        val zoneCalc = profile.zoneCalculator()
+
+        binding.tvGreeting.text = if (profile.name.isBlank()) {
+            getString(R.string.greeting_default)
+        } else {
+            getString(R.string.greeting_named, profile.name)
+        }
 
         binding.tvDeviceName.text = state.deviceName ?: getString(R.string.no_device)
         binding.tvConnectionStatus.text = connectionLabel(state.connectionState)
@@ -185,6 +219,7 @@ class MainActivity : AppCompatActivity() {
 
         val hr = state.currentHr
         binding.tvHeartRate.text = hr?.toString() ?: getString(R.string.hr_placeholder)
+        binding.tvHeartRate.alpha = if (hr == null) 0.22f else 1f
         if (hr != null) {
             val zone = state.currentZone
             binding.tvZone.text = zoneCalc.zoneLabel(zone)
@@ -222,12 +257,41 @@ class MainActivity : AppCompatActivity() {
             binding.tvAverage.text = "—"
         }
 
-        binding.tvSettingsSummary.text = getString(
-            R.string.settings_summary,
-            viewModel.maxHr.value,
-            viewModel.rhr.value
-        )
+        binding.tvSettingsSummary.text = if (profile.maxHrIsAuto) {
+            getString(
+                R.string.settings_summary_auto,
+                profile.maxHr,
+                profile.rhr,
+                profile.lapLengthMeters
+            )
+        } else {
+            getString(
+                R.string.settings_summary_manual,
+                profile.maxHr,
+                profile.rhr,
+                profile.lapLengthMeters
+            )
+        }
+
+        binding.btnLap.isEnabled = isRecording
+        binding.tvLapInfo.text = when {
+            !isRecording -> getString(R.string.lap_info_idle, profile.lapLengthMeters)
+            state.lapCount == 0 -> getString(R.string.lap_info_no_laps, profile.lapLengthMeters)
+            else -> getString(
+                R.string.lap_info_running,
+                state.lapCount,
+                distanceText(state.lapCount * profile.lapLengthMeters),
+                CsvExporter.formatDuration(state.lastLapSplitMs)
+            )
+        }
     }
+
+    private fun distanceText(meters: Int): String =
+        if (meters >= 1000) {
+            String.format(java.util.Locale.getDefault(), "%.2f км", meters / 1000.0)
+        } else {
+            "$meters м"
+        }
 
     private fun zoneColorRes(zone: Int): Int = when (zone) {
         0 -> R.color.zone_0
@@ -393,40 +457,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Settings dialog
-    // ---------------------------------------------------------------------
-
-    private fun showSettingsDialog() {
-        val dialogBinding = DialogSettingsBinding.inflate(LayoutInflater.from(this))
-        dialogBinding.etMaxHr.setText(viewModel.maxHr.value.toString())
-        dialogBinding.etRhr.setText(viewModel.rhr.value.toString())
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_dialog_title)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.save, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        dialog.show()
-
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val maxText = dialogBinding.etMaxHr.text?.toString()?.trim().orEmpty()
-            val rhrText = dialogBinding.etRhr.text?.toString()?.trim().orEmpty()
-            val max = maxText.toIntOrNull()
-            val rhr = rhrText.toIntOrNull()
-            val valid = max != null && rhr != null &&
-                max in 100..230 && rhr in 30..120 && rhr < max
-            if (!valid) {
-                dialogBinding.tilMaxHr.error = getString(R.string.invalid_hr)
-                dialogBinding.tilRhr.error = getString(R.string.invalid_hr)
-                return@setOnClickListener
-            }
-            dialogBinding.tilMaxHr.error = null
-            dialogBinding.tilRhr.error = null
-            viewModel.saveSettings(max!!, rhr!!)
-            dialog.dismiss()
-        }
+    companion object {
+        /** Keys sent by BLE camera remotes / selfie shutters that pair as HID keyboards. */
+        private val LAP_KEYS = setOf(
+            KeyEvent.KEYCODE_VOLUME_UP,
+            KeyEvent.KEYCODE_VOLUME_DOWN,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_CAMERA,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        )
     }
 }
-

@@ -80,6 +80,11 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.ProfileActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.DetailActivity"
             android:exported="false"
             android:parentActivityName=".ui.HistoryActivity" />

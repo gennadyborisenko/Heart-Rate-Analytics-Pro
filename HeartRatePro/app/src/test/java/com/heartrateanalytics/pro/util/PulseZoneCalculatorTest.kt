@@ -53,4 +53,25 @@ class PulseZoneCalculatorTest {
         assertEquals("< 124 уд/мин", calc.zoneRangeText(0))
         assertEquals("124–135 уд/мин", calc.zoneRangeText(1))
     }
+
+    @Test
+    fun `activity level shifts zone boundaries`() {
+        val low = PulseZoneCalculator(188, 60, ActivityLevel.LOW)
+        val medium = PulseZoneCalculator(188, 60, ActivityLevel.MEDIUM)
+        val high = PulseZoneCalculator(188, 60, ActivityLevel.HIGH)
+
+        assertEquals(124, medium.lowerBound(1))
+        assertEquals(117, low.lowerBound(1)) // 60 + 0.45 * 128
+        assertEquals(130, high.lowerBound(1)) // 60 + 0.55 * 128
+
+        assertTrue(low.lowerBound(1) < medium.lowerBound(1))
+        assertTrue(high.lowerBound(1) > medium.lowerBound(1))
+    }
+
+    @Test
+    fun `tanaka max heart rate estimate`() {
+        assertEquals(187, HrSettings.estimateMaxHr(30))
+        assertEquals(173, HrSettings.estimateMaxHr(50))
+        assertEquals(201, HrSettings.estimateMaxHr(0)) // age is clamped to 10
+    }
 }
