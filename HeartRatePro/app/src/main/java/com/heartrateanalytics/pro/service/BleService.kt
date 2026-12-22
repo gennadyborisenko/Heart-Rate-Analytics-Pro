@@ -1,4 +1,4 @@
-﻿package com.heartrateanalytics.pro.service
+package com.heartrateanalytics.pro.service
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -43,11 +43,14 @@ import com.heartrateanalytics.pro.ui.MainActivity
 import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HealthConnectManager
 import com.heartrateanalytics.pro.util.HrSettings
-import com.heartrateanalytics.pro.util.PulseZoneCalculator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class BleService : Service() {
@@ -55,8 +58,7 @@ class BleService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var db: AppDatabase
     private lateinit var settings: HrSettings
-    private val zoneCalculator: PulseZoneCalculator
-        get() = PulseZoneCalculator(settings.maxHr, settings.rhr)
+    private lateinit var zoneCalculator: PulseZoneCalculator
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var bluetoothAdapter: BluetoothAdapter? = null
@@ -67,6 +69,13 @@ class BleService : Service() {
     private var sessionId: Long? = null
     private var sessionStartedAt: Long = 0L
     private var isRecording = false
+    private var sampleCount = 0
+
+    private val _foundDevices = MutableStateFlow<List<BleDeviceItem>>(emptyList())
+    val foundDevices: StateFlow<List<BleDeviceItem>> = _foundDevices.asStateFlow()
+
+    private val _isScanning = MutableStateFlow(false)
+    val isScanning: StateFlow<Boolean> = _isScanning.asStateFlow()
 
     private var isReconnectScheduled = false
     private val pendingReconnectRunnable = Runnable { reconnectNow() }
@@ -88,6 +97,7 @@ class BleService : Service() {
         super.onCreate()
         db = AppDatabase.getInstance(applicationContext)
         settings = HrSettings(applicationContext)
+        zoneCalculator = PulseZoneCalculator(settings.maxHr, settings.rhr)
         bluetoothAdapter = (getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
         createNotificationChannel()
         registerReceiver(bluetoothStateReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
@@ -151,21 +161,22 @@ class BleService : Service() {
     @SuppressLint("MissingPermission")
     private fun startScan() {
         if (!hasScanPermission()) {
-            BleStateHolder.setScanning(false)
+            _isScanning.value = false
+            BleStateHolder.update { it.copy(connectionState = ConnectionState.DISCONNECTED) }
             return
         }
         if (bluetoothAdapter == null || !bluetoothAdapter!!.isEnabled) {
-            BleStateHolder.setScanning(false)
+            _isScanning.value = false
             return
         }
         bleScanner = bluetoothAdapter?.bluetoothLeScanner
         if (bleScanner == null) {
-            BleStateHolder.setScanning(false)
+            _isScanning.value = false
             return
         }
 
-        BleStateHolder.clearDevices()
-        BleStateHolder.setScanning(true)
+        _foundDevices.value = emptyList()
+        _isScanning.value = true
 
         val filter = ScanFilter.Builder()
             .setServiceUuid(ParcelUuid(HeartRateServiceUuids.HEART_RATE_SERVICE))
@@ -177,12 +188,12 @@ class BleService : Service() {
         try {
             bleScanner?.startScan(listOf(filter), scanSettings, scanCallback)
         } catch (_: SecurityException) {
-            BleStateHolder.setScanning(false)
+            _isScanning.value = false
             return
         }
 
         mainHandler.postDelayed({
-            if (BleStateHolder.isScanning.value) {
+            if (_isScanning.value) {
                 stopScan()
             }
         }, SCAN_DURATION_MS)
@@ -197,26 +208,32 @@ class BleService : Service() {
             } catch (_: SecurityException) {
                 null
             } ?: result.scanRecord?.deviceName ?: "HR Sensor"
-            BleStateHolder.upsertDevice(
-                BleDeviceItem(
-                    device = device,
-                    name = name,
-                    address = device.address,
-                    rssi = result.rssi
-                )
+            val item = BleDeviceItem(
+                device = device,
+                name = name,
+                address = device.address,
+                rssi = result.rssi
             )
+            _foundDevices.update { list ->
+                val existing = list.indexOfFirst { it.address == item.address }
+                if (existing >= 0) {
+                    list.toMutableList().also { it[existing] = item }
+                } else {
+                    list + item
+                }
+            }
         }
 
         override fun onScanFailed(errorCode: Int) {
             Log.w(TAG, "BLE scan failed: $errorCode")
-            BleStateHolder.setScanning(false)
+            _isScanning.value = false
         }
     }
 
     @SuppressLint("MissingPermission")
     private fun stopScan() {
-        if (BleStateHolder.isScanning.value) {
-            BleStateHolder.setScanning(false)
+        if (_isScanning.value) {
+            _isScanning.value = false
             try {
                 bleScanner?.stopScan(scanCallback)
             } catch (_: SecurityException) {
@@ -244,13 +261,17 @@ class BleService : Service() {
                 deviceAddress = device.address
             )
         }
-        ensureForegroundNotification()
         try {
-            gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            gatt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            } else {
+                device.connectGatt(this, false, gattCallback)
+            }
         } catch (_: SecurityException) {
             BleStateHolder.update { it.copy(connectionState = ConnectionState.DISCONNECTED) }
             return
         }
+        ensureForegroundNotification()
     }
 
     @SuppressLint("MissingPermission")
@@ -275,9 +296,12 @@ class BleService : Service() {
                 } catch (_: SecurityException) {
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                BleStateHolder.update {
+                    it.copy(connectionState = ConnectionState.RECONNECTING)
+                }
                 closeGatt()
-                scheduleReconnect()
                 ensureForegroundNotification()
+                scheduleReconnect()
             }
         }
 
@@ -288,16 +312,14 @@ class BleService : Service() {
                 BleStateHolder.update { it.copy(connectionState = ConnectionState.DISCONNECTED) }
                 return
             }
-            val characteristic =
-                service.getCharacteristic(HeartRateServiceUuids.HEART_RATE_MEASUREMENT)
+            val characteristic = service.getCharacteristic(HeartRateServiceUuids.HEART_RATE_MEASUREMENT)
             if (characteristic == null) {
                 BleStateHolder.update { it.copy(connectionState = ConnectionState.DISCONNECTED) }
                 return
             }
             try {
                 gatt.setCharacteristicNotification(characteristic, true)
-                val descriptor =
-                    characteristic.getDescriptor(HeartRateServiceUuids.CCCD_DESCRIPTOR)
+                val descriptor = characteristic.getDescriptor(HeartRateServiceUuids.CCCD_DESCRIPTOR)
                 if (descriptor != null) {
                     descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                     gatt.writeDescriptor(descriptor)
@@ -326,11 +348,12 @@ class BleService : Service() {
     private fun handleHrData(value: ByteArray) {
         val hr = parseHeartRate(value) ?: return
         val zone = zoneCalculator.zoneFor(hr)
-        val ts = System.currentTimeMillis()
-        BleStateHolder.addHrSample(hr, zone, isRecording, ts)
+        BleStateHolder.addHrSample(hr, zone)
 
         if (isRecording) {
             val sid = sessionId ?: return
+            val ts = System.currentTimeMillis()
+            sampleCount++
             scope.launch {
                 db.hrDao().insertRecord(
                     DbHeartRateRecord(
@@ -342,7 +365,7 @@ class BleService : Service() {
                 )
             }
         }
-        updateForegroundNotification(hr)
+        updateForegroundNotification(hr, zone)
     }
 
     private fun parseHeartRate(value: ByteArray): Int? {
@@ -439,14 +462,23 @@ class BleService : Service() {
 
     private fun startSession() {
         if (isRecording) return
-        ensureForegroundNotification()
         val start = System.currentTimeMillis()
         scope.launch {
-            val id = db.hrDao().insertSession(SessionEntity(startedAt = start))
+            val id = db.hrDao().insertSession(
+                SessionEntity(startedAt = start)
+            )
             sessionId = id
             sessionStartedAt = start
             isRecording = true
-            BleStateHolder.startSession(id, start)
+            sampleCount = 0
+            BleStateHolder.update {
+                it.copy(
+                    sessionId = id,
+                    isRecording = true,
+                    sessionStartedAt = start,
+                    sampleCount = 0
+                )
+            }
             ensureForegroundNotification()
         }
     }
@@ -457,6 +489,7 @@ class BleService : Service() {
         val sid = sessionId ?: return
         val endedAt = System.currentTimeMillis()
         val startedAt = sessionStartedAt
+        BleStateHolder.update { it.copy(isRecording = false) }
 
         scope.launch {
             val records = db.hrDao().getRecordsForSession(sid)
@@ -486,7 +519,10 @@ class BleService : Service() {
             }
             sessionId = null
             sessionStartedAt = 0L
-            BleStateHolder.stopSession()
+            sampleCount = 0
+            BleStateHolder.update {
+                it.copy(sessionId = null, sessionStartedAt = 0L)
+            }
             ensureForegroundNotification()
         }
     }
@@ -514,7 +550,10 @@ class BleService : Service() {
     }
 
     private fun ensureForegroundNotification() {
-        val notification = buildNotification(BleStateHolder.state.value.currentHr)
+        val notification = buildNotification(
+            hr = BleStateHolder.state.value.currentHr,
+            zone = BleStateHolder.state.value.currentZone
+        )
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceCompat.startForeground(
@@ -534,15 +573,15 @@ class BleService : Service() {
         }
     }
 
-    private fun updateForegroundNotification(hr: Int) {
-        val notification = buildNotification(hr)
+    private fun updateForegroundNotification(hr: Int, zone: Int) {
+        val notification = buildNotification(hr, zone)
         val manager = getSystemService(NotificationManager::class.java)
         if (isRecording || currentDevice != null) {
             manager.notify(NOTIFICATION_ID, notification)
         }
     }
 
-    private fun buildNotification(hr: Int?): Notification {
+    private fun buildNotification(hr: Int?, zone: Int): Notification {
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -609,11 +648,11 @@ class BleService : Service() {
         const val EXTRA_DEVICE_NAME = "extra_device_name"
 
         fun startScan(context: Context) {
-            plain(context, ACTION_SCAN_START)
+            send(context, ACTION_SCAN_START)
         }
 
         fun stopScan(context: Context) {
-            plain(context, ACTION_SCAN_STOP)
+            send(context, ACTION_SCAN_STOP)
         }
 
         fun connect(context: Context, address: String, name: String?) {
@@ -622,42 +661,35 @@ class BleService : Service() {
                 putExtra(EXTRA_DEVICE_ADDRESS, address)
                 putExtra(EXTRA_DEVICE_NAME, name)
             }
-            fg(context, intent)
+            start(context, intent)
         }
 
         fun disconnect(context: Context) {
-            plain(context, ACTION_DISCONNECT)
+            send(context, ACTION_DISCONNECT)
         }
 
         fun startSession(context: Context) {
-            fg(context, Intent(context, BleService::class.java).setAction(ACTION_START_SESSION))
+            send(context, ACTION_START_SESSION)
         }
 
         fun stopSession(context: Context) {
-            plain(context, ACTION_STOP_SESSION)
+            send(context, ACTION_STOP_SESSION)
         }
 
         fun stopSelf(context: Context) {
-            plain(context, ACTION_STOP_SELF)
+            send(context, ACTION_STOP_SELF)
         }
 
-        private fun plain(context: Context, action: String) {
-            try {
-                context.startService(Intent(context, BleService::class.java).setAction(action))
-            } catch (_: Exception) {
-            }
+        private fun send(context: Context, action: String) {
+            start(context, Intent(context, BleService::class.java).setAction(action))
         }
 
-        private fun fg(context: Context, intent: Intent) {
+        private fun start(context: Context, intent: Intent) {
             try {
                 ContextCompat.startForegroundService(context, intent)
             } catch (_: Exception) {
-                try {
-                    context.startService(intent)
-                } catch (_: Exception) {
-                }
+                context.startService(intent)
             }
         }
     }
 }
-
