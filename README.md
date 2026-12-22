@@ -46,8 +46,11 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
   such remotes pair as HID keyboards and send volume/enter keys, which the app turns
   into a lap while a session is recording.
 * Each lap stores split time, elapsed time, cumulative distance and average HR. The
-  session details screen lists the laps and exports `exports/laps_session_<id>.csv`
-  (`Lap,Elapsed,Split,DistanceMeters,AvgHr`).
+  session details screen lists the laps and exports the splits as
+  `train_<user>_<yyyy-MM-dd>_<n>_laps.csv` (`Lap,Elapsed,Split,DistanceMeters,AvgHr`).
+* Exports are named `train_<user>_<yyyy-MM-dd>_<n>.csv`, where `<user>` is the profile
+  name (sanitised, `user` when empty) and `<n>` is the ordinal of that workout within
+  the day (1, 2, 3 …). The shared chart image uses the same base name.
 
 ## Build
 

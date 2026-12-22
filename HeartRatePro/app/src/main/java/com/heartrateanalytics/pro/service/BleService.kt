@@ -45,6 +45,7 @@ import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HealthConnectManager
 import com.heartrateanalytics.pro.util.HrSettings
 import com.heartrateanalytics.pro.util.PulseZoneCalculator
+import com.heartrateanalytics.pro.util.TrainingFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -532,8 +533,17 @@ class BleService : Service() {
             val records = db.hrDao().getRecordsForSession(sid)
             val avg = if (records.isEmpty()) 0 else records.map { it.heartRate }.average().toInt()
             val max = records.maxOfOrNull { it.heartRate } ?: 0
+            val baseName = TrainingFiles.baseName(
+                userName = settings.userName,
+                startedAt = startedAt,
+                number = TrainingFiles.numberFor(db.hrDao(), startedAt)
+            )
             val csvPath = try {
-                CsvExporter.export(applicationContext, sid, records).absolutePath
+                CsvExporter.export(
+                    applicationContext,
+                    TrainingFiles.samplesFileName(baseName),
+                    records
+                ).absolutePath
             } catch (_: Exception) {
                 null
             }

@@ -46,6 +46,9 @@ interface HrDao {
     @Query("SELECT * FROM sessions WHERE id = :sessionId LIMIT 1")
     suspend fun getSession(sessionId: Long): SessionEntity?
 
+    @Query("SELECT COUNT(*) FROM sessions WHERE startedAt >= :from AND startedAt < :to")
+    suspend fun countSessionsBetween(from: Long, to: Long): Int
+
     @Query("SELECT COUNT(*) FROM heart_rate_records WHERE sessionId = :sessionId")
     suspend fun countRecords(sessionId: Long): Int
 

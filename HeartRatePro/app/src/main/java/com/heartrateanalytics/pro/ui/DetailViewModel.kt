@@ -7,6 +7,8 @@ import com.heartrateanalytics.pro.data.AppDatabase
 import com.heartrateanalytics.pro.data.HeartRateRecord
 import com.heartrateanalytics.pro.data.LapEntity
 import com.heartrateanalytics.pro.data.SessionEntity
+import com.heartrateanalytics.pro.util.HrSettings
+import com.heartrateanalytics.pro.util.TrainingFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,5 +40,16 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
                 laps = laps
             )
         }
+    }
+
+    /**
+     * File base name for exports: `train_<user>_<date>_<n>` where n is the ordinal of
+     * the workout within its own day.
+     */
+    suspend fun baseNameForSession(sessionId: Long): String? {
+        val session = db.hrDao().getSession(sessionId) ?: return null
+        val number = TrainingFiles.numberFor(db.hrDao(), session.startedAt)
+        val user = HrSettings(getApplication()).userName
+        return TrainingFiles.baseName(user, session.startedAt, number)
     }
 }

@@ -20,7 +20,10 @@ import com.heartrateanalytics.pro.databinding.ActivityDetailBinding
 import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HrSettings
 import com.heartrateanalytics.pro.util.PulseZoneCalculator
+import com.heartrateanalytics.pro.util.TrainingFiles
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.roundToInt
@@ -103,6 +106,23 @@ class DetailActivity : AppCompatActivity() {
         renderLaps(laps)
     }
 
+    private fun buildZoneDistribution(
+        records: List<HeartRateRecord>,
+        calc: PulseZoneCalculator
+    ): String {
+        if (records.isEmpty()) return getString(R.string.no_records)
+        val total = records.size.toDouble()
+        return (0..5).mapNotNull { zone ->
+            val count = records.count { it.zone == zone }
+            if (count == 0) {
+                null
+            } else {
+                val percent = (count / total * 100).roundToInt()
+                "${calc.zoneShortLabel(zone)}: $percent%"
+            }
+        }.joinToString(" · ")
+    }
+
     private fun renderLaps(laps: List<LapEntity>) {
         binding.llLaps.removeAllViews()
         if (laps.isEmpty()) {
@@ -143,45 +163,6 @@ class DetailActivity : AppCompatActivity() {
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
-    private fun shareLaps() {
-        val session = viewModel.state.value.session ?: return
-        val laps = viewModel.state.value.laps
-        if (laps.isEmpty()) {
-            Toast.makeText(this, R.string.detail_laps_none, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val file = try {
-            CsvExporter.exportLaps(this, session.id, laps)
-        } catch (_: Exception) {
-            Toast.makeText(this, R.string.csv_error, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        startActivity(Intent.createChooser(intent, getString(R.string.share_chooser)))
-    }
-
-    private fun buildZoneDistribution(
-        records: List<HeartRateRecord>,
-        calc: PulseZoneCalculator
-    ): String {
-        if (records.isEmpty()) return getString(R.string.no_records)
-        val total = records.size.toDouble()
-        return (0..5).mapNotNull { zone ->
-            val count = records.count { it.zone == zone }
-            if (count == 0) {
-                null
-            } else {
-                val percent = (count / total * 100).roundToInt()
-                "${calc.zoneShortLabel(zone)}: $percent%"
-            }
-        }.joinToString(" · ")
-    }
-
     private fun shareCsv() {
         val session = viewModel.state.value.session ?: return
         val records = viewModel.state.value.records
@@ -189,24 +170,57 @@ class DetailActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.no_records, Toast.LENGTH_SHORT).show()
             return
         }
-        val file = try {
-            val path = session.csvPath
-            if (path != null && File(path).exists()) {
-                File(path)
-            } else {
-                CsvExporter.export(this, session.id, records)
+        lifecycleScope.launch {
+            val baseName = viewModel.baseNameForSession(session.id) ?: return@launch
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    CsvExporter.export(
+                        this@DetailActivity,
+                        TrainingFiles.samplesFileName(baseName),
+                        records
+                    )
+                }
+            } catch (_: Exception) {
+                Toast.makeText(this@DetailActivity, R.string.csv_error, Toast.LENGTH_SHORT).show()
+                return@launch
             }
-        } catch (_: Exception) {
-            Toast.makeText(this, R.string.csv_error, Toast.LENGTH_SHORT).show()
-            return
+            shareFile(file, "text/csv")
         }
+    }
+
+    private fun shareFile(file: File, mime: String) {
         val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
+            type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.share_chooser)))
+    }
+
+    private fun shareLaps() {
+        val session = viewModel.state.value.session ?: return
+        val laps = viewModel.state.value.laps
+        if (laps.isEmpty()) {
+            Toast.makeText(this, R.string.detail_laps_none, Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch {
+            val baseName = viewModel.baseNameForSession(session.id) ?: return@launch
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    CsvExporter.exportLaps(
+                        this@DetailActivity,
+                        TrainingFiles.lapsFileName(baseName),
+                        laps
+                    )
+                }
+            } catch (_: Exception) {
+                Toast.makeText(this@DetailActivity, R.string.csv_error, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            shareFile(file, "text/csv")
+        }
     }
 
     private fun shareChart() {
@@ -220,24 +234,24 @@ class DetailActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.chart_error, Toast.LENGTH_SHORT).show()
             return
         }
-        val file = try {
-            val dir = File(cacheDir, "shared").apply { mkdirs() }
-            val outFile = File(dir, "hr_session_${session.id}.png")
-            FileOutputStream(outFile).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        lifecycleScope.launch {
+            val baseName = viewModel.baseNameForSession(session.id)
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    val dir = File(cacheDir, "shared").apply { mkdirs() }
+                    val name = if (baseName != null) "$baseName.png" else "train_${session.id}.png"
+                    val outFile = File(dir, name)
+                    FileOutputStream(outFile).use { out ->
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                    }
+                    outFile
+                }
+            } catch (_: Exception) {
+                Toast.makeText(this@DetailActivity, R.string.chart_error, Toast.LENGTH_SHORT).show()
+                return@launch
             }
-            outFile
-        } catch (_: Exception) {
-            Toast.makeText(this, R.string.chart_error, Toast.LENGTH_SHORT).show()
-            return
+            shareFile(file, "image/png")
         }
-        val uri: Uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        startActivity(Intent.createChooser(intent, getString(R.string.share_chooser)))
     }
 
     companion object {

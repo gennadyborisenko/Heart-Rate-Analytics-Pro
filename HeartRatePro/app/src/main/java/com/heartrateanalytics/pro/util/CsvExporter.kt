@@ -19,9 +19,15 @@ object CsvExporter {
 
     private const val EXPORT_DIR = "exports"
 
-    fun export(context: Context, sessionId: Long, records: List<HeartRateRecord>): File {
+    fun export(context: Context, fileName: String, records: List<HeartRateRecord>): File {
         val dir = File(context.filesDir, EXPORT_DIR).apply { mkdirs() }
-        val file = File(dir, "hr_session_$sessionId.csv")
+        val file = File(dir, fileName)
+        file.writeText(buildSamplesCsv(records), Charsets.UTF_8)
+        return file
+    }
+
+    /** Pure CSV body, kept separate so it can be unit tested without Android. */
+    fun buildSamplesCsv(records: List<HeartRateRecord>): String {
         val sb = StringBuilder("Timestamp,HeartRate,Zone\n")
         for (r in records) {
             sb.append(r.timestamp)
@@ -31,13 +37,12 @@ object CsvExporter {
                 .append(r.zone)
                 .append('\n')
         }
-        file.writeText(sb.toString(), Charsets.UTF_8)
-        return file
+        return sb.toString()
     }
 
-    fun exportLaps(context: Context, sessionId: Long, laps: List<LapEntity>): File {
+    fun exportLaps(context: Context, fileName: String, laps: List<LapEntity>): File {
         val dir = File(context.filesDir, EXPORT_DIR).apply { mkdirs() }
-        val file = File(dir, "laps_session_$sessionId.csv")
+        val file = File(dir, fileName)
         file.writeText(buildLapsCsv(laps), Charsets.UTF_8)
         return file
     }
