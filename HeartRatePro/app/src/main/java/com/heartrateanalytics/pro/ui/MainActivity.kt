@@ -45,9 +45,13 @@ class MainActivity : AppCompatActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        val allGranted = result.values.all { it }
-        if (allGranted) {
+    ) { _ ->
+        // Only Bluetooth permissions are mandatory. Denying notifications must not
+        // block scanning — the foreground notification just stays hidden.
+        val bleGranted = requiredBlePermissions().all {
+            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+        }
+        if (bleGranted) {
             pendingAfterPermission?.invoke()
         } else {
             Toast.makeText(this, R.string.scan_permission_denied, Toast.LENGTH_SHORT).show()
@@ -255,10 +259,30 @@ class MainActivity : AppCompatActivity() {
         } else {
             list.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return list.toTypedArray()
+    }
+
+    /** Bluetooth permissions plus notifications, which are optional. */
+    private fun permissionsToRequest(): Array<String> {
+        val list = missingBlePermissions().toMutableList()
+        if (needsNotificationPermission()) {
             list.add(Manifest.permission.POST_NOTIFICATIONS)
         }
         return list.toTypedArray()
+    }
+
+    private fun needsNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+
+    /** Asked separately from Bluetooth permissions so a refusal cannot block scanning. */
+    private fun requestNotificationsIfNeeded() {
+        if (needsNotificationPermission()) {
+            permissionLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+        }
     }
 
     private fun missingBlePermissions(): Array<String> =
@@ -272,9 +296,10 @@ class MainActivity : AppCompatActivity() {
             pendingAfterPermission = {
                 ensureBluetoothEnabled(action)
             }
-            permissionLauncher.launch(missing)
+            permissionLauncher.launch(permissionsToRequest())
             return
         }
+        requestNotificationsIfNeeded()
         ensureBluetoothEnabled(action)
     }
 
@@ -361,8 +386,9 @@ class MainActivity : AppCompatActivity() {
         val missing = missingBlePermissions()
         if (missing.isNotEmpty()) {
             pendingAfterPermission = { BleService.connect(this, address, name) }
-            permissionLauncher.launch(missing)
+            permissionLauncher.launch(permissionsToRequest())
         } else {
+            requestNotificationsIfNeeded()
             ensureBluetoothEnabled { BleService.connect(this, address, name) }
         }
     }
