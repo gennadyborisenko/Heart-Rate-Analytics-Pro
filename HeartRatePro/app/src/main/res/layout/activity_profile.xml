@@ -328,6 +328,17 @@
                         android:text="@string/profile_lap_keys_hint"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRemoteHelp"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/remote_help_link"
+                        app:icon="@drawable/ic_remote"
+                        app:iconGravity="textStart"
+                        app:iconSize="18dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

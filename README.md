@@ -44,7 +44,10 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
 * Lap length (default 400 m) is configured in the profile.
 * A lap can be marked with the on-screen `Круг` button or with a BLE camera remote:
   such remotes pair as HID keyboards and send volume/enter keys, which the app turns
-  into a lap while a session is recording.
+  into a lap while a session is recording (repeats faster than 1.2 s are ignored).
+  The in-app guide `Пульт для круга` (profile → «Как подключить пульт», and the link on
+  the main lap card) explains pairing, the key codes and troubleshooting, with a
+  remote → phone → lap diagram.
 * Each lap stores split time, elapsed time, cumulative distance and average HR. The
   session details screen lists the laps and exports the splits as
   `train_<user>_<yyyy-MM-dd>_<n>_laps.csv` (`Lap,Elapsed,Split,DistanceMeters,AvgHr`).

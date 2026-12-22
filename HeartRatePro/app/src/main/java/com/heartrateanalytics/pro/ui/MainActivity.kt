@@ -146,6 +146,10 @@ class MainActivity : AppCompatActivity() {
             BleService.markLap(this)
         }
 
+        binding.btnLapHelp.setOnClickListener {
+            startActivity(Intent(this, RemoteHelpActivity::class.java))
+        }
+
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }

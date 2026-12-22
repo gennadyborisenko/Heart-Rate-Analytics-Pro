@@ -1,5 +1,6 @@
 package com.heartrateanalytics.pro.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -50,6 +51,9 @@ class ProfileActivity : AppCompatActivity() {
             .forEach { it.addTextChangedListener(watcher) }
 
         binding.btnSaveProfile.setOnClickListener { save() }
+        binding.btnRemoteHelp.setOnClickListener {
+            startActivity(Intent(this, RemoteHelpActivity::class.java))
+        }
         updatePreview()
     }
 

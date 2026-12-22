@@ -131,4 +131,28 @@
     <string name="share_laps">Поделиться кругами</string>
     <string name="kcal_value">%1$d ккал</string>
     <string name="detail_meta_with_kcal">%1$s · %2$d записей · %3$s</string>
+
+    <!-- BLE remote help -->
+    <string name="remote_help_title">Пульт для круга</string>
+    <string name="remote_help_link">Как подключить пульт</string>
+    <string name="remote_help_scheme_title">Схема</string>
+    <string name="remote_help_scheme_caption">Пульт нажимает кнопку → телефон получает нажатие → в тренировке ставится круг с временем и дистанцией.</string>
+    <string name="remote_help_diagram_remote">Пульт</string>
+    <string name="remote_help_diagram_remote_hint">BLE-кнопка</string>
+    <string name="remote_help_diagram_phone">Телефон</string>
+    <string name="remote_help_diagram_phone_hint">приложение открыто</string>
+    <string name="remote_help_diagram_lap">Круг</string>
+    <string name="remote_help_diagram_lap_hint">сплит и пульс</string>
+    <string name="remote_help_arrow">→</string>
+    <string name="remote_help_connect_title">Как подключить</string>
+    <string name="remote_help_step_remote">Пульт</string>
+    <string name="remote_help_connect_step1">1. Включите пульт: большинство моделей просыпаются от нажатия кнопки, у некоторых есть переключатель iOS/Android — подойдёт любой режим.</string>
+    <string name="remote_help_connect_step2">2. Сопрягите его в настройках телефона: Bluetooth → «Добавить устройство» → выберите пульт (AB Shutter, Selfie, BT Remote, «Кнопка»). В приложении его искать не нужно — он не датчик пульса.</string>
+    <string name="remote_help_connect_step3">3. В приложении откройте «Профиль» и включите «Отмечать круг кнопкой Bluetooth-пульта». Затем начните тренировку и нажимайте кнопку на каждом круге.</string>
+    <string name="remote_help_open_settings">Открыть настройки Bluetooth</string>
+    <string name="remote_help_how_title">Как это работает</string>
+    <string name="remote_help_how_body">• Пульт представляется телефону как клавиатура и отправляет нажатие: громкость, Enter, кнопку камеры или гарнитуры — приложение понимает все эти варианты.\n• Пока идёт запись и приложение открыто, нажатие ставит круг: время от старта, сплит, накопленная дистанция и средний пульс на отрезке.\n• Одно нажатие — один круг; повторы чаще 1,2 с игнорируются, чтобы дребезг кнопки не создавал лишние круги.\n• Вне тренировки кнопки работают как обычно: меняют громкость или снимают фото.\n• В шторке уведомление показывает последний круг, так что телефон можно держать в кармане.</string>
+    <string name="remote_help_faq_title">Если не работает</string>
+    <string name="remote_help_faq_body">• Пульт не находится в Bluetooth — переключите режим iOS/Android на самом пульте, проверьте батарейку и поднесите ближе.\n• Нажатие меняет громкость, но круг не ставится — включите переключатель в профиле и убедитесь, что тренировка уже начата.\n• Ничего не происходит — телефон должен быть разблокирован, а приложение на экране: Android не отдаёт такие нажатия фоновым приложениям.\n• Пульт не нужно подключать в приложении как датчик пульса — он передаёт только нажатия.\n• Нестандартный код кнопки — напишите модель пульта, добавим её в список.</string>
+    <string name="remote_help_done">Понятно</string>
 </resources>

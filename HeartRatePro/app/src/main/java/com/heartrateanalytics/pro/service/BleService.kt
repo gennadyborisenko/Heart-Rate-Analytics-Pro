@@ -485,6 +485,10 @@ class BleService : Service() {
         if (!isRecording) return
         val sid = sessionId ?: return
         val now = System.currentTimeMillis()
+        // Shutter remotes can emit key down/up pairs or repeats; one press is one lap.
+        if (BleStateHolder.state.value.lapCount > 0 && now - lastLapAt < MIN_LAP_INTERVAL_MS) {
+            return
+        }
         val lapNumber = BleStateHolder.state.value.lapCount + 1
         val from = if (lastLapAt > 0L) lastLapAt else sessionStartedAt
         val split = (now - from).coerceAtLeast(0L)
@@ -689,6 +693,7 @@ class BleService : Service() {
         const val NOTIFICATION_ID = 1001
         private const val SCAN_DURATION_MS = 10_000L
         private const val RECONNECT_DELAY_MS = 5_000L
+        private const val MIN_LAP_INTERVAL_MS = 1_200L
 
         const val ACTION_SCAN_START = "com.heartrateanalytics.pro.action.SCAN_START"
         const val ACTION_SCAN_STOP = "com.heartrateanalytics.pro.action.SCAN_STOP"
