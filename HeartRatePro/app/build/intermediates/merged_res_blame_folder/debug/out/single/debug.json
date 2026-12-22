@@ -1,0 +1,86 @@
+[
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_chevron_right.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_chevron_right.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_item_device.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/item_device.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/xml_file_paths.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_activity_history.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/activity_history.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_dialog_devices.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/dialog_devices.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_bg_circle.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/bg_circle.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_dialog_settings.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/dialog_settings.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_heart_logo.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_heart_logo.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_settings.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_bluetooth.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_bluetooth.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_history.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_history.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_stat_heart.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_stat_heart.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_activity_detail.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/activity_detail.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_activity_main.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/layout_item_hr_session.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/layout/item_hr_session.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_ic_arrow_back.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/ic_arrow_back.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/drawable_bg_zone_pill.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/drawable/bg_zone_pill.xml"
+    },
+    {
+        "merged": "com.heartrateanalytics.pro.app-merged_res-43:/menu_main_menu.xml.flat",
+        "source": "com.heartrateanalytics.pro.app-main-45:/menu/main_menu.xml"
+    }
+]

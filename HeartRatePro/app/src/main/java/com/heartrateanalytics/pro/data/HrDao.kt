@@ -1,0 +1,63 @@
+package com.heartrateanalytics.pro.data
+
+
+
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface HrDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecord(record: HeartRateRecord)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRecords(records: List<HeartRateRecord>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSession(session: SessionEntity): Long
+
+    @Query("UPDATE sessions SET endedAt = :endedAt, avgHr = :avgHr, maxHr = :maxHr, sampleCount = :sampleCount, csvPath = :csvPath WHERE id = :sessionId")
+    suspend fun finishSession(
+        sessionId: Long,
+        endedAt: Long,
+        avgHr: Int,
+        maxHr: Int,
+        sampleCount: Int,
+        csvPath: String?
+    )
+
+    @Query("UPDATE sessions SET syncedToHealth = :synced WHERE id = :sessionId")
+    suspend fun markSynced(sessionId: Long, synced: Boolean)
+
+    @Query("SELECT * FROM heart_rate_records WHERE sessionId = :sessionId ORDER BY timestamp ASC")
+    suspend fun getRecordsForSession(sessionId: Long): List<HeartRateRecord>
+
+    @Query("SELECT * FROM heart_rate_records WHERE sessionId = :sessionId ORDER BY timestamp ASC")
+    fun observeRecordsForSession(sessionId: Long): Flow<List<HeartRateRecord>>
+
+    @Query("SELECT * FROM sessions ORDER BY startedAt DESC")
+    fun observeSessions(): Flow<List<SessionEntity>>
+
+    @Query("SELECT * FROM sessions WHERE id = :sessionId LIMIT 1")
+    suspend fun getSession(sessionId: Long): SessionEntity?
+
+    @Query("SELECT COUNT(*) FROM heart_rate_records WHERE sessionId = :sessionId")
+    suspend fun countRecords(sessionId: Long): Int
+
+    @Query("SELECT * FROM heart_rate_records WHERE sessionId = :sessionId ORDER BY timestamp ASC")
+    suspend fun getAllForExport(sessionId: Long): List<HeartRateRecord>
+
+    @Query("DELETE FROM heart_rate_records WHERE sessionId = :sessionId")
+    suspend fun deleteRecordsForSession(sessionId: Long)
+
+    @Query("DELETE FROM sessions WHERE id = :sessionId")
+    suspend fun deleteSession(sessionId: Long)
+
+    @Query("SELECT * FROM heart_rate_records WHERE sessionId = :sessionId ORDER BY timestamp ASC")
+    suspend fun getRecordsBlocking(sessionId: Long): List<HeartRateRecord>
+}

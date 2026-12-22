@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heart Rate Analytics Pro</string>
+    <string name="main_title">Heart Rate Pro</string>
+    <string name="history_title">История тренировок</string>
+    <string name="detail_title">Детали тренировки</string>
+
+    <string name="no_device">Датчик не выбран</string>
+    <string name="not_connected">Не подключено</string>
+    <string name="connecting">Подключение…</string>
+    <string name="connected">Подключено</string>
+    <string name="reconnecting">Переподключение…</string>
+    <string name="scan">Найти датчик</string>
+    <string name="disconnect">Отключить</string>
+    <string name="device_dialog_title">Выбор датчика</string>
+    <string name="scanning">Поиск устройств…</string>
+    <string name="scan_empty">Устройства не найдены. Убедитесь, что датчик включён и находится рядом.</string>
+    <string name="scan_bluetooth_off">Bluetooth выключен</string>
+    <string name="scan_permission_denied">Нужно разрешение на поиск Bluetooth-устройств</string>
+    <string name="close">Закрыть</string>
+    <string name="device_rssi">RSSI %1$d dBm</string>
+
+    <string name="hr_unit">уд/мин</string>
+    <string name="hr_placeholder">--</string>
+    <string name="zone_none">Зона —</string>
+    <string name="zone_0">Покой</string>
+    <string name="zone_1">Зона 1 · Разминка</string>
+    <string name="zone_2">Зона 2 · Лёгкая</string>
+    <string name="zone_3">Зона 3 · Темп</string>
+    <string name="zone_4">Зона 4 · Порог</string>
+    <string name="zone_5">Зона 5 · Максимум</string>
+
+    <string name="realtime_chart_title">Пульс в реальном времени</string>
+    <string name="no_chart_data">Нет данных</string>
+    <string name="duration">Длительность</string>
+    <string name="average_hr">Средний пульс</string>
+    <string name="max_hr_short">Максимум</string>
+
+    <string name="start_workout">Начать тренировку</string>
+    <string name="finish_workout">Завершить</string>
+    <string name="zones_title">Пульсовые зоны</string>
+    <string name="settings_summary">Max HR %1$d · RHR %2$d</string>
+    <string name="settings_button">Настройки зон</string>
+    <string name="settings_dialog_title">Пульсовые зоны</string>
+    <string name="settings_max_hr">Максимальный пульс (Max HR)</string>
+    <string name="settings_rhr">Пульс в покое (RHR)</string>
+    <string name="settings_hint">Зоны Карвонена: 50–60%, 60–70%, 70–80%, 80–90%, 90–100% от резерва пульса (Max HR − RHR).</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="invalid_hr">Введите корректные значения (Max HR 100–230, RHR 30–120)</string>
+
+    <string name="history_empty">Пока нет тренировок.\nПодключите датчик и начните первую запись.</string>
+    <string name="session_meta">%1$s · ср. %2$s · макс. %3$s</string>
+    <string name="session_records">Записей: %1$d</string>
+    <string name="session_details_meta">%1$s · %2$d записей</string>
+    <string name="zone_distribution">%1$s</string>
+    <string name="share_csv">Поделиться CSV</string>
+    <string name="share_chart">Поделиться графиком</string>
+    <string name="share_chooser">Поделиться тренировкой</string>
+    <string name="csv_ready">CSV сохранён: %1$s</string>
+    <string name="csv_error">Не удалось сохранить CSV</string>
+    <string name="chart_error">Не удалось подготовить изображение графика</string>
+    <string name="no_records">Нет записей</string>
+    <string name="date_pattern">d MMMM yyyy, HH:mm</string>
+
+    <string name="notification_channel_name">Мониторинг пульса</string>
+    <string name="notification_channel_description">Тихая фоновая запись пульса</string>
+    <string name="notification_title">Heart Rate Pro</string>
+    <string name="notification_waiting">Ожидание данных датчика</string>
+    <string name="notification_hr">Пульс: %1$d уд/мин</string>
+    <string name="notification_hr_zone">Пульс: %1$d уд/мин · %2$s</string>
+    <string name="notification_text_running">Идёт запись тренировки</string>
+    <string name="notification_text_connected">Датчик подключён</string>
+
+    <string name="health_connect_unavailable">Health Connect недоступен на этом устройстве</string>
+    <string name="health_connect_permission_denied">Нет разрешения Health Connect</string>
+    <string name="health_connect_synced">Данные отправлены в Health Connect</string>
+    <string name="health_connect_sync_error">Не удалось синхронизировать с Health Connect</string>
+</resources>

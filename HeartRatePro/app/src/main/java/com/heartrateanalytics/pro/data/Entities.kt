@@ -1,0 +1,36 @@
+package com.heartrateanalytics.pro.data
+
+
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "heart_rate_records")
+data class HeartRateRecord(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val sessionId: Long,
+    val timestamp: Long,
+    val heartRate: Int,
+    val zone: Int
+)
+
+@Entity(tableName = "sessions")
+data class SessionEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val startedAt: Long,
+    val endedAt: Long = 0,
+    val avgHr: Int = 0,
+    val maxHr: Int = 0,
+    val sampleCount: Int = 0,
+    val csvPath: String? = null,
+    val syncedToHealth: Boolean = false
+)
+
+data class SessionSummary(
+    val session: SessionEntity,
+    val sampleCount: Int
+)
