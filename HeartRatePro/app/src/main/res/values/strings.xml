@@ -21,7 +21,7 @@
     <string name="device_rssi">RSSI %1$d dBm</string>
 
     <string name="hr_unit">уд/мин</string>
-    <string name="hr_placeholder">--</string>
+    <string name="hr_placeholder">—</string>
     <string name="zone_none">Зона —</string>
     <string name="zone_0">Покой</string>
     <string name="zone_1">Зона 1 · Разминка</string>

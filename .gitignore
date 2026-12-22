@@ -1,0 +1,27 @@
+# Gradle / build output
+.gradle/
+build/
+*/build/
+*.apk
+*.aab
+*.ap_
+captures/
+
+# Local SDK path (machine specific)
+local.properties
+
+# Release signing material — never commit
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db

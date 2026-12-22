@@ -2,7 +2,6 @@ package com.heartrateanalytics.pro.util
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord as HcHeartRateRecord
 import com.heartrateanalytics.pro.data.HeartRateRecord
@@ -24,8 +23,8 @@ object HealthConnectManager {
     suspend fun hasPermission(context: Context): Boolean {
         if (!isAvailable(context)) return false
         return try {
-            val controller = PermissionController.create(context)
-            controller.getGrantedPermissions().containsAll(requiredPermissions())
+            val client = HealthConnectClient.getOrCreate(context)
+            client.permissionController.getGrantedPermissions().containsAll(requiredPermissions())
         } catch (_: Exception) {
             false
         }
