@@ -226,12 +226,12 @@ class MainActivity : AppCompatActivity() {
         binding.tvHeartRate.alpha = if (hr == null) 0.22f else 1f
         if (hr != null) {
             val zone = state.currentZone
-            binding.tvZone.text = zoneCalc.zoneLabel(zone)
+            binding.tvZone.text = UiText.zoneLabel(this, zone)
             binding.tvZone.backgroundTintList = ContextCompat.getColorStateList(
                 this,
                 zoneColorRes(zone)
             )
-            binding.tvZoneRange.text = zoneCalc.zoneRangeText(zone)
+            binding.tvZoneRange.text = UiText.zoneRange(this, zoneCalc, zone)
         } else {
             binding.tvZone.text = getString(R.string.zone_none)
             binding.tvZone.backgroundTintList =
@@ -284,18 +284,11 @@ class MainActivity : AppCompatActivity() {
             else -> getString(
                 R.string.lap_info_running,
                 state.lapCount,
-                distanceText(state.lapCount * profile.lapLengthMeters),
+                UiText.distance(this, state.lapCount * profile.lapLengthMeters),
                 CsvExporter.formatDuration(state.lastLapSplitMs)
             )
         }
     }
-
-    private fun distanceText(meters: Int): String =
-        if (meters >= 1000) {
-            String.format(java.util.Locale.getDefault(), "%.2f км", meters / 1000.0)
-        } else {
-            "$meters м"
-        }
 
     private fun zoneColorRes(zone: Int): Int = when (zone) {
         0 -> R.color.zone_0

@@ -5,7 +5,10 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.LocaleListCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.databinding.ActivityProfileBinding
 import com.heartrateanalytics.pro.util.ActivityLevel
@@ -54,7 +57,45 @@ class ProfileActivity : AppCompatActivity() {
         binding.btnRemoteHelp.setOnClickListener {
             startActivity(Intent(this, RemoteHelpActivity::class.java))
         }
+        binding.cardLanguage.setOnClickListener { showLanguageDialog() }
         updatePreview()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.tvLanguageValue.text = currentLanguageLabel()
+    }
+
+    private fun currentLanguageLabel(): String {
+        val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        return when {
+            tags.isEmpty() -> getString(R.string.language_system)
+            tags.startsWith("en") -> "English"
+            else -> "Русский"
+        }
+    }
+
+    private fun showLanguageDialog() {
+        val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val selected = when {
+            tags.isEmpty() -> 0
+            tags.startsWith("en") -> 2
+            else -> 1
+        }
+        val labels = arrayOf(getString(R.string.language_system), "Русский", "English")
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.language_title)
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                val locales = when (which) {
+                    0 -> LocaleListCompat.getEmptyLocaleList()
+                    1 -> LocaleListCompat.forLanguageTags("ru")
+                    else -> LocaleListCompat.forLanguageTags("en")
+                }
+                AppCompatDelegate.setApplicationLocales(locales)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun fillFromSettings() {
@@ -117,7 +158,7 @@ class ProfileActivity : AppCompatActivity() {
 
         if (height in 100..230 && weight in 30..250) {
             val bmi = weight / ((height / 100.0) * (height / 100.0))
-            binding.tvBmi.text = getString(R.string.profile_bmi, bmi, bmiCategory(bmi))
+            binding.tvBmi.text = UiText.bmi(this, bmi, bmiCategory(bmi))
         } else {
             binding.tvBmi.text = ""
         }
@@ -134,7 +175,7 @@ class ProfileActivity : AppCompatActivity() {
             getString(R.string.profile_preview_manual, maxHr)
         }
         val zones = (0..5).joinToString("\n") { zone ->
-            "${calc.zoneLabel(zone)}: ${calc.zoneRangeText(zone)}"
+            "${UiText.zoneLabel(this, zone)}: ${UiText.zoneRange(this, calc, zone)}"
         }
         binding.tvZonePreview.text = "$header\n$zones"
     }

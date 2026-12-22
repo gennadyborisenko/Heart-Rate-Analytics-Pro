@@ -9,6 +9,7 @@ import com.github.mikephil.charting.components.YAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.data.HeartRateRecord
 import com.heartrateanalytics.pro.service.SamplePoint
 
@@ -21,7 +22,7 @@ object ChartHelper {
     fun setupChart(chart: LineChart) {
         chart.apply {
             description = Description().apply { text = "" }
-            setNoDataText("Нет данных")
+            setNoDataText(context.getString(R.string.no_chart_data))
             setNoDataTextColor(textColor)
             setTouchEnabled(false)
             setDrawGridBackground(false)
@@ -62,7 +63,7 @@ object ChartHelper {
         val entries = samples.mapIndexed { index, p ->
             Entry(index.toFloat(), p.hr.toFloat(), p.zone)
         }
-        val dataSet = LineDataSet(entries, "Пульс").apply {
+        val dataSet = LineDataSet(entries, chart.context.getString(R.string.chart_legend_pulse)).apply {
             color = lineColor
             lineWidth = 2.5f
             setDrawCircles(false)
@@ -108,7 +109,7 @@ object ChartHelper {
         val entries = records.mapIndexed { index, r ->
             Entry(index.toFloat(), r.heartRate.toFloat(), r.zone)
         }
-        val dataSet = LineDataSet(entries, "Пульс").apply {
+        val dataSet = LineDataSet(entries, chart.context.getString(R.string.chart_legend_pulse)).apply {
             color = lineColor
             lineWidth = 2f
             setDrawCircles(false)

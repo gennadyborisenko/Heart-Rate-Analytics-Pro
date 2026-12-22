@@ -155,4 +155,19 @@
     <string name="remote_help_faq_title">Если не работает</string>
     <string name="remote_help_faq_body">• Пульт не находится в Bluetooth — переключите режим iOS/Android на самом пульте, проверьте батарейку и поднесите ближе.\n• Нажатие меняет громкость, но круг не ставится — включите переключатель в профиле и убедитесь, что тренировка уже начата.\n• Ничего не происходит — телефон должен быть разблокирован, а приложение на экране: Android не отдаёт такие нажатия фоновым приложениям.\n• Пульт не нужно подключать в приложении как датчик пульса — он передаёт только нажатия.\n• Нестандартный код кнопки — напишите модель пульта, добавим её в список.</string>
     <string name="remote_help_done">Понятно</string>
+
+    <!-- Localisation helpers -->
+    <string name="zone_short_0">Покой</string>
+    <string name="zone_short_1">Зона 1</string>
+    <string name="zone_short_2">Зона 2</string>
+    <string name="zone_short_3">Зона 3</string>
+    <string name="zone_short_4">Зона 4</string>
+    <string name="zone_short_5">Зона 5</string>
+    <string name="zone_range_below">&lt; %1$d уд/мин</string>
+    <string name="zone_range">%1$d–%2$d уд/мин</string>
+    <string name="distance_km">%1$.2f км</string>
+    <string name="distance_m">%1$d м</string>
+    <string name="chart_legend_pulse">Пульс</string>
+    <string name="language_title">Язык интерфейса</string>
+    <string name="language_system">Как в системе</string>
 </resources>

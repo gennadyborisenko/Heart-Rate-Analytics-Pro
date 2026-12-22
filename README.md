@@ -55,6 +55,26 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
   name (sanitised, `user` when empty) and `<n>` is the ordinal of that workout within
   the day (1, 2, 3 …). The shared chart image uses the same base name.
 
+## Localization
+
+All user-visible text lives in resources: `res/values/strings.xml` (Russian, the
+default) and `res/values-en/strings.xml` (English). Nothing is hard-coded in Kotlin —
+zone names, chart labels, distances, dates, kcal and BMI go through `UiText`, which
+formats with the app configuration locale (`resources.configuration.locales[0]`)
+instead of the process default.
+
+Per-app language:
+
+* `res/xml/locales_config.xml` lists `ru` and `en`; the manifest references it via
+  `android:localeConfig`.
+* The picker (Profile → «Язык интерфейса» / “App language”) calls
+  `AppCompatDelegate.setApplicationLocales(...)`, and
+  `AppLocalesMetadataHolderService` with `autoStoreLocales=true` keeps the choice
+  across restarts on Android 12 and lower (Android 13+ stores it in the system).
+
+Adding a language = new `values-<tag>/strings.xml` with the same keys plus one
+`<locale>` entry in `locales_config.xml`; Android lint flags any missing translation.
+
 ## Build
 
 Requirements: JDK 17+, Android SDK with platform 34 and build-tools 34.0.0.

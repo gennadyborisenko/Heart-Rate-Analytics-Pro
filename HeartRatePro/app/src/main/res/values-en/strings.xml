@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Heart Rate Analytics Pro</string>
+    <string name="main_title">Heart Rate Pro</string>
+    <string name="history_title">Workout history</string>
+    <string name="detail_title">Workout details</string>
+
+    <string name="no_device">No sensor selected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected">Connected</string>
+    <string name="reconnecting">Reconnecting…</string>
+    <string name="scan">Find sensor</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="device_dialog_title">Select a sensor</string>
+    <string name="scanning">Searching for devices…</string>
+    <string name="scan_empty">No devices found. Make sure the sensor is on and nearby.</string>
+    <string name="scan_bluetooth_off">Bluetooth is off</string>
+    <string name="scan_permission_denied">Permission to scan Bluetooth devices is required</string>
+    <string name="close">Close</string>
+    <string name="device_rssi">RSSI %1$d dBm</string>
+
+    <string name="hr_unit">bpm</string>
+    <string name="hr_placeholder">—</string>
+    <string name="zone_none">Zone —</string>
+    <string name="zone_0">Rest</string>
+    <string name="zone_1">Zone 1 · Warm-up</string>
+    <string name="zone_2">Zone 2 · Easy</string>
+    <string name="zone_3">Zone 3 · Tempo</string>
+    <string name="zone_4">Zone 4 · Threshold</string>
+    <string name="zone_5">Zone 5 · Maximum</string>
+
+    <string name="zone_short_0">Rest</string>
+    <string name="zone_short_1">Zone 1</string>
+    <string name="zone_short_2">Zone 2</string>
+    <string name="zone_short_3">Zone 3</string>
+    <string name="zone_short_4">Zone 4</string>
+    <string name="zone_short_5">Zone 5</string>
+    <string name="zone_range_below">&lt; %1$d bpm</string>
+    <string name="zone_range">%1$d–%2$d bpm</string>
+    <string name="distance_km">%1$.2f km</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="chart_legend_pulse">Heart rate</string>
+
+    <string name="realtime_chart_title">Live heart rate</string>
+    <string name="no_chart_data">No data</string>
+    <string name="duration">Duration</string>
+    <string name="average_hr">Average heart rate</string>
+    <string name="max_hr_short">Max</string>
+
+    <string name="start_workout">Start workout</string>
+    <string name="finish_workout">Finish</string>
+    <string name="zones_title">Heart rate zones</string>
+    <string name="settings_summary_auto">Max HR %1$d (by age) · RHR %2$d · lap %3$d m</string>
+    <string name="settings_summary_manual">Max HR %1$d (manual) · RHR %2$d · lap %3$d m</string>
+    <string name="settings_button">Profile &amp; zones</string>
+    <string name="settings_dialog_title">Heart rate zones</string>
+    <string name="settings_max_hr">Maximum heart rate (Max HR)</string>
+    <string name="settings_rhr">Resting heart rate (RHR)</string>
+    <string name="settings_hint">Karvonen zones: 50–60%, 60–70%, 70–80%, 80–90%, 90–100% of heart-rate reserve (Max HR − RHR).</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_hr">Enter valid values (Max HR 100–230, RHR 30–120)</string>
+
+    <string name="history_empty">No workouts yet.\nConnect a sensor and start your first recording.</string>
+    <string name="session_meta">%1$s · avg. %2$s · max. %3$s</string>
+    <string name="session_records">Records: %1$d</string>
+    <string name="session_details_meta">%1$s · %2$d records</string>
+    <string name="zone_distribution">%1$s</string>
+    <string name="share_csv">Share CSV</string>
+    <string name="share_chart">Share chart</string>
+    <string name="share_chooser">Share workout</string>
+    <string name="csv_ready">CSV saved: %1$s</string>
+    <string name="csv_error">Could not save the CSV</string>
+    <string name="chart_error">Could not prepare the chart image</string>
+    <string name="no_records">No records</string>
+    <string name="date_pattern">MMM d, yyyy, HH:mm</string>
+
+    <string name="notification_channel_name">Heart rate monitoring</string>
+    <string name="notification_channel_description">Silent background heart rate recording</string>
+    <string name="notification_title">Heart Rate Pro</string>
+    <string name="notification_waiting">Waiting for sensor data</string>
+    <string name="notification_hr">Heart rate: %1$d bpm</string>
+    <string name="notification_hr_zone">Heart rate: %1$d bpm · %2$s</string>
+    <string name="notification_text_running">Workout recording in progress</string>
+    <string name="notification_text_connected">Sensor connected</string>
+
+    <string name="health_connect_unavailable">Health Connect is not available on this device</string>
+    <string name="health_connect_permission_denied">Health Connect permission denied</string>
+    <string name="health_connect_synced">Data sent to Health Connect</string>
+    <string name="health_connect_sync_error">Could not sync with Health Connect</string>
+
+    <!-- Greeting / laps -->
+    <string name="greeting_default">Hello!</string>
+    <string name="greeting_named">Hello, %1$s</string>
+    <string name="laps_title">Laps</string>
+    <string name="lap_button">Lap</string>
+    <string name="lap_info_idle">Lap length %1$d m · mark it with the “Lap” button or a Bluetooth remote</string>
+    <string name="lap_info_no_laps">Lap length %1$d m · no laps yet</string>
+    <string name="lap_info_running">Lap %1$d · %2$s · last %3$s</string>
+    <string name="notification_lap">Lap %1$d · %2$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_section_person">About me</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_age">Age</string>
+    <string name="profile_height">Height, cm</string>
+    <string name="profile_weight">Weight, kg</string>
+    <string name="profile_section_zones">Heart rate zones</string>
+    <string name="profile_max_hr_auto">Estimate Max HR from age (Tanaka)</string>
+    <string name="profile_activity">Training level</string>
+    <string name="activity_low">Low</string>
+    <string name="activity_medium">Medium</string>
+    <string name="activity_high">High</string>
+    <string name="profile_zones_hint">Karvonen zones: RHR + share of reserve (Max HR − RHR). Training level shifts the boundaries: a beginner reaches a zone earlier, a trained athlete later.</string>
+    <string name="profile_section_laps">Laps and remote</string>
+    <string name="profile_lap_length">Lap length, m</string>
+    <string name="profile_lap_keys">Mark a lap with the Bluetooth remote button</string>
+    <string name="profile_lap_keys_hint">A selfie remote connects to the phone as a keyboard and sends volume/Enter. While recording, a press marks a lap; otherwise the buttons work as usual.</string>
+    <string name="profile_bmi">BMI: %1$.1f · %2$s</string>
+    <string name="bmi_low">underweight</string>
+    <string name="bmi_normal">normal</string>
+    <string name="bmi_high">overweight</string>
+    <string name="bmi_obese">obese</string>
+    <string name="profile_preview_auto">Max HR %1$d — by age (%2$d years)</string>
+    <string name="profile_preview_manual">Max HR %1$d — set manually</string>
+    <string name="profile_error_age">Age 10–100</string>
+    <string name="profile_error_height">Height 100–230 cm</string>
+    <string name="profile_error_weight">Weight 30–250 kg</string>
+    <string name="profile_error_rhr">Resting HR 30–120</string>
+    <string name="profile_error_max_hr">Max HR 100–230</string>
+    <string name="profile_error_lap">Lap length 20–5000 m</string>
+    <string name="profile_error_name">Name up to 40 characters</string>
+    <string name="profile_fix_errors">Check the highlighted fields</string>
+    <string name="profile_saved">Profile saved</string>
+
+    <!-- Session laps -->
+    <string name="detail_section_laps">Laps</string>
+    <string name="detail_laps_summary">%1$d · %2$s</string>
+    <string name="detail_laps_none">No laps marked</string>
+    <string name="lap_row">Lap %1$d · %2$s · avg %3$d bpm</string>
+    <string name="share_laps">Share laps</string>
+    <string name="kcal_value">%1$d kcal</string>
+    <string name="detail_meta_with_kcal">%1$s · %2$d records · %3$s</string>
+
+    <!-- App language -->
+    <string name="language_title">App language</string>
+    <string name="language_system">System default</string>
+
+    <!-- BLE remote help -->
+    <string name="remote_help_title">Remote for laps</string>
+    <string name="remote_help_link">How to connect a remote</string>
+    <string name="remote_help_scheme_title">How it works</string>
+    <string name="remote_help_scheme_caption">The remote sends a button press → the phone receives it → the workout gets a lap with time and distance.</string>
+    <string name="remote_help_diagram_remote">Remote</string>
+    <string name="remote_help_diagram_remote_hint">BLE button</string>
+    <string name="remote_help_diagram_phone">Phone</string>
+    <string name="remote_help_diagram_phone_hint">app in foreground</string>
+    <string name="remote_help_diagram_lap">Lap</string>
+    <string name="remote_help_diagram_lap_hint">split and heart rate</string>
+    <string name="remote_help_arrow">→</string>
+    <string name="remote_help_connect_title">How to connect</string>
+    <string name="remote_help_step_remote">Remote</string>
+    <string name="remote_help_connect_step1">1. Turn the remote on: most models wake up on a button press, some have an iOS/Android switch — either mode works.</string>
+    <string name="remote_help_connect_step2">2. Pair it in the phone settings: Bluetooth → “Pair new device” → pick the remote (AB Shutter, Selfie, BT Remote, “Button”). No need to search for it in the app — it is not a heart-rate sensor.</string>
+    <string name="remote_help_connect_step3">3. In the app open “Profile” and enable “Mark a lap with the Bluetooth remote button”. Then start a workout and press the button on every lap.</string>
+    <string name="remote_help_open_settings">Open Bluetooth settings</string>
+    <string name="remote_help_how_title">What happens on a press</string>
+    <string name="remote_help_how_body">• The remote presents itself as a keyboard and sends a key: volume, Enter, camera or headset button — the app understands all of them.\n• While recording and with the app open, a press marks a lap: time from start, split, accumulated distance and average heart rate for the segment.\n• One press is one lap; repeats faster than 1.2 s are ignored so button bounce does not create extra laps.\n• Outside a workout the buttons work as usual: volume or camera shutter.\n• The notification shows the last lap, so the phone can stay in your pocket.</string>
+    <string name="remote_help_faq_title">If it does not work</string>
+    <string name="remote_help_faq_body">• The remote is not found in Bluetooth — switch the iOS/Android mode on the remote itself, check the battery and move closer.\n• A press changes volume but no lap appears — enable the switch in the profile and make sure the workout has already started.\n• Nothing happens — the phone must be unlocked and the app on screen: Android does not deliver these presses to background apps.\n• Do not connect the remote in the app as a heart-rate sensor — it only sends button presses.\n• Non-standard button code — tell us the remote model and we will add it.</string>
+    <string name="remote_help_done">Got it</string>
+</resources>

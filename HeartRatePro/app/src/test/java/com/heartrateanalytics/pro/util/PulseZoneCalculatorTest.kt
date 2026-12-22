@@ -46,12 +46,12 @@ class PulseZoneCalculatorTest {
         assertEquals(188, calc.upperBound(5))
     }
 
+    // Zone labels live in string resources (values/ and values-en/) and are mapped by
+    // UiText, so they are no longer asserted here.
     @Test
-    fun `zone labels and ranges are human readable`() {
-        assertEquals("Покой", calc.zoneLabel(0))
-        assertEquals("Зона 3 · Темп", calc.zoneLabel(3))
-        assertEquals("< 124 уд/мин", calc.zoneRangeText(0))
-        assertEquals("124–135 уд/мин", calc.zoneRangeText(1))
+    fun `rest ceiling is the first zone start`() {
+        assertEquals(124, calc.restCeiling())
+        assertEquals(calc.lowerBound(1), calc.restCeiling())
     }
 
     @Test

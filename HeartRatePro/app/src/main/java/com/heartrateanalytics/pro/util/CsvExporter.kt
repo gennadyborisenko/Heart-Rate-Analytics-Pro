@@ -4,9 +4,6 @@ import android.content.Context
 import com.heartrateanalytics.pro.data.HeartRateRecord
 import com.heartrateanalytics.pro.data.LapEntity
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Writes raw heart-rate samples to a CSV file:
@@ -100,7 +97,4 @@ object CsvExporter {
         val s = totalSec % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
     }
-
-    fun formatDateTime(timestamp: Long): String =
-        SimpleDateFormat("d MMMM yyyy, HH:mm", Locale("ru")).format(Date(timestamp))
 }

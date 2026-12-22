@@ -39,7 +39,7 @@ class SessionAdapter(
 
         fun bind(session: SessionEntity) {
             val ctx = binding.root.context
-            binding.tvSessionDate.text = CsvExporter.formatDateTime(session.startedAt)
+            binding.tvSessionDate.text = UiText.dateTime(binding.root.context, session.startedAt)
             val duration = if (session.endedAt > session.startedAt) {
                 CsvExporter.formatDuration(session.endedAt - session.startedAt)
             } else {

@@ -57,35 +57,5 @@ class PulseZoneCalculator(
         else -> maxHr
     }
 
-    /** Zone 1 start — the "rest" ceiling. */
     fun restCeiling(): Int = threshold(1)
-
-    /** Human-readable zone label (Russian). */
-    fun zoneLabel(zone: Int): String = when (zone) {
-        0 -> "Покой"
-        1 -> "Зона 1 · Разминка"
-        2 -> "Зона 2 · Лёгкая"
-        3 -> "Зона 3 · Темп"
-        4 -> "Зона 4 · Порог"
-        5 -> "Зона 5 · Максимум"
-        else -> "Зона —"
-    }
-
-    /** Short zone label for notification. */
-    fun zoneShortLabel(zone: Int): String = when (zone) {
-        0 -> "Покой"
-        1 -> "Зона 1"
-        2 -> "Зона 2"
-        3 -> "Зона 3"
-        4 -> "Зона 4"
-        5 -> "Зона 5"
-        else -> "—"
-    }
-
-    fun zoneRangeText(zone: Int): String {
-        if (zone == 0) return "< ${threshold(1)} уд/мин"
-        val lo = lowerBound(zone)
-        val hi = upperBound(zone)
-        return "$lo–$hi уд/мин"
-    }
 }

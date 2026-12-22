@@ -6,10 +6,10 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** Training background, used to shift Karvonen zone boundaries. */
-enum class ActivityLevel(val id: Int, val label: String) {
-    LOW(0, "Низкий"),
-    MEDIUM(1, "Средний"),
-    HIGH(2, "Высокий");
+enum class ActivityLevel(val id: Int) {
+    LOW(0),
+    MEDIUM(1),
+    HIGH(2);
 
     companion object {
         fun fromId(id: Int): ActivityLevel = entries.firstOrNull { it.id == id } ?: MEDIUM

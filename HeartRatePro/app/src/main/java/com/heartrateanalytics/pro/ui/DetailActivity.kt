@@ -77,13 +77,13 @@ class DetailActivity : AppCompatActivity() {
     ) {
         val settings = HrSettings(this)
         val calc = settings.zoneCalculator()
-        binding.tvDetailDate.text = CsvExporter.formatDateTime(session.startedAt)
+        binding.tvDetailDate.text = UiText.dateTime(this, session.startedAt)
         val kcal = CsvExporter.estimatedKcal(records, settings.weightKg)
         binding.tvDetailMeta.text = getString(
             R.string.detail_meta_with_kcal,
             CsvExporter.formatDuration((session.endedAt - session.startedAt).coerceAtLeast(0)),
             records.size,
-            getString(R.string.kcal_value, kcal)
+            UiText.kcal(this, kcal)
         )
         binding.tvDetailDuration.text = CsvExporter.formatDuration(
             (session.endedAt - session.startedAt).coerceAtLeast(0)
@@ -118,7 +118,7 @@ class DetailActivity : AppCompatActivity() {
                 null
             } else {
                 val percent = (count / total * 100).roundToInt()
-                "${calc.zoneShortLabel(zone)}: $percent%"
+                "${UiText.zoneShortLabel(this, zone)}: $percent%"
             }
         }.joinToString(" · ")
     }
@@ -134,7 +134,7 @@ class DetailActivity : AppCompatActivity() {
         binding.tvLapsSummary.text = getString(
             R.string.detail_laps_summary,
             laps.size,
-            distanceText(totalMeters)
+            UiText.distance(this, totalMeters)
         )
         binding.btnShareLaps.visibility = View.VISIBLE
         for (lap in laps) {
@@ -152,13 +152,6 @@ class DetailActivity : AppCompatActivity() {
             binding.llLaps.addView(row)
         }
     }
-
-    private fun distanceText(meters: Int): String =
-        if (meters >= 1000) {
-            String.format(java.util.Locale.getDefault(), "%.2f км", meters / 1000.0)
-        } else {
-            "$meters м"
-        }
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
