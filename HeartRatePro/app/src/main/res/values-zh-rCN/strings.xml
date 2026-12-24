@@ -68,7 +68,7 @@
     <string name="session_details_meta">%1$s · %2$d 条记录</string>
     <string name="zone_distribution">%1$s</string>
     <string name="share_csv">分享 CSV</string>
-    <string name="share_chart">分享图表</string>
+    <string name="share_chart">分享</string>
     <string name="share_chooser">分享训练</string>
     <string name="csv_ready">CSV 已保存：%1$s</string>
     <string name="csv_error">无法保存 CSV</string>

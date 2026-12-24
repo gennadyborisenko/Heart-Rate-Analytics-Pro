@@ -56,7 +56,7 @@
     <string name="session_details_meta">%1$s · %2$d записей</string>
     <string name="zone_distribution">%1$s</string>
     <string name="share_csv">Поделиться CSV</string>
-    <string name="share_chart">Поделиться графиком</string>
+    <string name="share_chart">Поделиться</string>
     <string name="share_chooser">Поделиться тренировкой</string>
     <string name="csv_ready">CSV сохранён: %1$s</string>
     <string name="csv_error">Не удалось сохранить CSV</string>

@@ -63,7 +63,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:gravity="center_vertical"
+                        android:baselineAligned="false"
+                        android:gravity="top"
                         android:orientation="horizontal">
 
                         <LinearLayout
@@ -96,6 +97,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
+                                android:minLines="2"
                                 android:text="@string/remote_help_diagram_remote_hint"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
@@ -103,7 +105,8 @@
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_height="52dp"
+                            android:gravity="center"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
                             android:text="@string/remote_help_arrow"
@@ -140,6 +143,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
+                                android:minLines="2"
                                 android:text="@string/remote_help_diagram_phone_hint"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />
@@ -147,7 +151,8 @@
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_height="52dp"
+                            android:gravity="center"
                             android:paddingStart="4dp"
                             android:paddingEnd="4dp"
                             android:text="@string/remote_help_arrow"
@@ -184,6 +189,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
+                                android:minLines="2"
                                 android:text="@string/remote_help_diagram_lap_hint"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="11sp" />

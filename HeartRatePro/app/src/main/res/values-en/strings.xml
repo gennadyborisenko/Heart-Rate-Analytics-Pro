@@ -68,7 +68,7 @@
     <string name="session_details_meta">%1$s · %2$d records</string>
     <string name="zone_distribution">%1$s</string>
     <string name="share_csv">Share CSV</string>
-    <string name="share_chart">Share chart</string>
+    <string name="share_chart">Share</string>
     <string name="share_chooser">Share workout</string>
     <string name="csv_ready">CSV saved: %1$s</string>
     <string name="csv_error">Could not save the CSV</string>
