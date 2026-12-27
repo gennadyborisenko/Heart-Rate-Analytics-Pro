@@ -27,6 +27,18 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
 └── util/      HrSettings, PulseZoneCalculator, HealthConnectManager, CsvExporter
 ```
 
+## Steps and cadence
+
+* `StepTracker` prefers the hardware pedometer (`TYPE_STEP_COUNTER`, then
+  `TYPE_STEP_DETECTOR`) and falls back to a hysteresis peak detector on the raw
+  accelerometer when a device has neither, so cadence stays available on budget phones.
+* Steps are counted only during a workout; each lap stores its own step count and
+  `cadence = steps / split · 60` (spm). The session keeps the total.
+* `ACTIVITY_RECOGNITION` is requested when the workout starts. Refusing it is not fatal:
+  the workout runs, laps are stored without steps, and the CSV columns stay `0`.
+* Lap CSV gained `Steps` and `Cadence` columns; the detail screen shows
+  «N шагов · M шаг/мин» per lap and the total in the header.
+
 ## Profile and zones
 
 * `ProfileActivity` opens automatically on first launch and from the main screen
@@ -131,4 +143,5 @@ GitHub Pages (Settings → Pages → `main` / `/docs`).
 and `ACCESS_FINE_LOCATION` (≤ Android 11), `FOREGROUND_SERVICE`,
 `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS` (optional — refusing it only
 hides the foreground notification),
-`health.READ_HEART_RATE` / `health.WRITE_HEART_RATE`.
+`health.READ_HEART_RATE` / `health.WRITE_HEART_RATE`, `ACTIVITY_RECOGNITION` (optional —
+step sensors only; without it cadence is unavailable).

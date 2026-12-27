@@ -37,5 +37,8 @@ data class BleState(
     val sessionStartedAt: Long = 0L,
     val sampleCount: Int = 0,
     val lapCount: Int = 0,
-    val lastLapSplitMs: Long = 0L
+    val lastLapSplitMs: Long = 0L,
+    val steps: Int = 0,
+    val lastLapSteps: Int = 0,
+    val cadence: Int = 0
 )

@@ -1,5 +1,6 @@
 package com.heartrateanalytics.pro.service
 
+import com.heartrateanalytics.pro.util.Cadence
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,7 +54,9 @@ object BleStateHolder {
             sessionStartedAt = startedAt,
             sampleCount = 0,
             lapCount = 0,
-            lastLapSplitMs = 0L
+            lastLapSplitMs = 0L,
+            steps = 0,
+            cadence = 0
         )
     }
 
@@ -63,12 +66,32 @@ object BleStateHolder {
             sessionId = null,
             sessionStartedAt = 0L,
             lapCount = 0,
-            lastLapSplitMs = 0L
+            lastLapSplitMs = 0L,
+            steps = 0,
+            cadence = 0
         )
     }
 
-    fun onLapMarked(lapCount: Int, splitMs: Long) {
-        _state.value = _state.value.copy(lapCount = lapCount, lastLapSplitMs = splitMs)
+    fun onLapMarked(lapCount: Int, splitMs: Long, steps: Int = 0, cadenceSpm: Int = 0) {
+        _state.value = _state.value.copy(
+            lapCount = lapCount,
+            lastLapSplitMs = splitMs,
+            lastLapSteps = steps,
+            cadence = cadenceSpm
+        )
+    }
+
+    /** Live step count from [StepTracker]; ignored when no workout is running. */
+    fun onStepsChanged(steps: Int, isRecording: Boolean) {
+        if (!isRecording) return
+        if (_state.value.steps == steps) return
+        val startedAt = _state.value.sessionStartedAt
+        val cadence = if (startedAt > 0L) {
+            Cadence.spm(steps, System.currentTimeMillis() - startedAt)
+        } else {
+            0
+        }
+        _state.value = _state.value.copy(steps = steps, cadence = cadence)
     }
 
     fun setFoundDevices(devices: List<BleDeviceItem>) {

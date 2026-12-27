@@ -21,14 +21,15 @@ interface HrDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: SessionEntity): Long
 
-    @Query("UPDATE sessions SET endedAt = :endedAt, avgHr = :avgHr, maxHr = :maxHr, sampleCount = :sampleCount, csvPath = :csvPath WHERE id = :sessionId")
+    @Query("UPDATE sessions SET endedAt = :endedAt, avgHr = :avgHr, maxHr = :maxHr, sampleCount = :sampleCount, csvPath = :csvPath, stepsTotal = :stepsTotal WHERE id = :sessionId")
     suspend fun finishSession(
         sessionId: Long,
         endedAt: Long,
         avgHr: Int,
         maxHr: Int,
         sampleCount: Int,
-        csvPath: String?
+        csvPath: String?,
+        stepsTotal: Int = 0
     )
 
     @Query("UPDATE sessions SET syncedToHealth = :synced WHERE id = :sessionId")

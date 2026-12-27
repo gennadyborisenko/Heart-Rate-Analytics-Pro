@@ -46,7 +46,7 @@ object CsvExporter {
 
     /** Pure CSV body, kept separate so it can be unit tested without Android. */
     fun buildLapsCsv(laps: List<LapEntity>): String {
-        val sb = StringBuilder("Lap,Elapsed,Split,DistanceMeters,AvgHr\n")
+        val sb = StringBuilder("Lap,Elapsed,Split,DistanceMeters,AvgHr,Steps,Cadence\n")
         for (lap in laps) {
             sb.append(lap.number)
                 .append(',')
@@ -57,6 +57,10 @@ object CsvExporter {
                 .append(lap.distanceMeters)
                 .append(',')
                 .append(lap.avgHr)
+                .append(',')
+                .append(lap.steps)
+                .append(',')
+                .append(lap.cadenceSpm)
                 .append('\n')
         }
         return sb.toString()

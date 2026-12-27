@@ -65,6 +65,9 @@
         приложение работает, но уведомление не показывается.</li>
       <li><code>health.READ_HEART_RATE</code>, <code>health.WRITE_HEART_RATE</code> —
         синхронизация с Health Connect по желанию пользователя.</li>
+      <li><code>ACTIVITY_RECOGNITION</code> — подсчёт шагов встроенным шагомером
+        (или акселерометром), чтобы показать каденс на круге. Без этого разрешения
+        тренировка записывается как обычно, только без шагов.</li>
     </ul>
     <p>Приложение не запрашивает доступ к контактам, камере, микрофону, файлам, SMS и
       не использует рекламные идентификаторы.</p>
@@ -108,6 +111,8 @@
         sensor or remote.</li>
       <li>With explicit permission, finished workouts are written to <strong>Health
         Connect</strong> on the device; the permission can be revoked at any time.</li>
+      <li><code>ACTIVITY_RECOGNITION</code> is used only to count steps (pedometer or
+        accelerometer) and derive cadence per lap; without it workouts record normally.</li>
       <li>No ads, no analytics, no tracking SDKs, no advertising identifiers.</li>
       <li>Data lives as long as the app is installed; uninstalling (or clearing app data)
         deletes it.</li>

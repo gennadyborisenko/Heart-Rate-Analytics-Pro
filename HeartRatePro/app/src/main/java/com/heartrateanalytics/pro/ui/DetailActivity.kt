@@ -79,12 +79,17 @@ class DetailActivity : BaseActivity() {
         val calc = settings.zoneCalculator()
         binding.tvDetailDate.text = UiText.dateTime(this, session.startedAt)
         val kcal = CsvExporter.estimatedKcal(records, settings.weightKg)
-        binding.tvDetailMeta.text = getString(
+        val meta = getString(
             R.string.detail_meta_with_kcal,
             CsvExporter.formatDuration((session.endedAt - session.startedAt).coerceAtLeast(0)),
             records.size,
             UiText.kcal(this, kcal)
         )
+        binding.tvDetailMeta.text = if (session.stepsTotal > 0) {
+            meta + " · " + getString(R.string.detail_steps, session.stepsTotal)
+        } else {
+            meta
+        }
         binding.tvDetailDuration.text = CsvExporter.formatDuration(
             (session.endedAt - session.startedAt).coerceAtLeast(0)
         )
@@ -139,12 +144,23 @@ class DetailActivity : BaseActivity() {
         binding.btnShareLaps.visibility = View.VISIBLE
         for (lap in laps) {
             val row = TextView(this).apply {
-                text = getString(
-                    R.string.lap_row,
-                    lap.number,
-                    CsvExporter.formatDuration(lap.splitMs),
-                    lap.avgHr
-                )
+                text = if (lap.steps > 0) {
+                    getString(
+                        R.string.lap_row_cadence,
+                        lap.number,
+                        CsvExporter.formatDuration(lap.splitMs),
+                        lap.avgHr,
+                        lap.steps,
+                        lap.cadenceSpm
+                    )
+                } else {
+                    getString(
+                        R.string.lap_row,
+                        lap.number,
+                        CsvExporter.formatDuration(lap.splitMs),
+                        lap.avgHr
+                    )
+                }
                 setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.text_primary))
                 textSize = 13f
                 setPadding(0, dp(6), 0, dp(6))

@@ -140,6 +140,8 @@
     <string name="detail_laps_summary">%1$d · %2$s</string>
     <string name="detail_laps_none">No laps marked</string>
     <string name="lap_row">Lap %1$d · %2$s · avg %3$d bpm</string>
+    <string name="lap_row_cadence">Lap %1$d · %2$s · %3$d bpm · %4$d steps · %5$d spm</string>
+    <string name="detail_steps">%1$d steps</string>
     <string name="share_laps">Share laps</string>
     <string name="kcal_value">%1$d kcal</string>
     <string name="detail_meta_with_kcal">%1$s · %2$d records · %3$s</string>

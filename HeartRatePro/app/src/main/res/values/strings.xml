@@ -128,6 +128,8 @@
     <string name="detail_laps_summary">%1$d · %2$s</string>
     <string name="detail_laps_none">Круги не отмечены</string>
     <string name="lap_row">Круг %1$d · %2$s · средний %3$d уд/мин</string>
+    <string name="lap_row_cadence">Круг %1$d · %2$s · %3$d уд/мин · %4$d шагов · %5$d шаг/мин</string>
+    <string name="detail_steps">%1$d шагов</string>
     <string name="share_laps">Поделиться кругами</string>
     <string name="kcal_value">%1$d ккал</string>
     <string name="detail_meta_with_kcal">%1$s · %2$d записей · %3$s</string>

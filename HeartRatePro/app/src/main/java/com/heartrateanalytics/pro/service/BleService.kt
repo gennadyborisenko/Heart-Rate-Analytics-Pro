@@ -39,6 +39,7 @@ import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.data.AppDatabase
 import com.heartrateanalytics.pro.data.HeartRateRecord as DbHeartRateRecord
 import com.heartrateanalytics.pro.data.LapEntity
+import com.heartrateanalytics.pro.util.Cadence
 import com.heartrateanalytics.pro.data.SessionEntity
 import com.heartrateanalytics.pro.ui.MainActivity
 import com.heartrateanalytics.pro.util.CsvExporter
@@ -70,6 +71,9 @@ class BleService : Service() {
     private var isRecording = false
     private var sampleCount = 0
     private var lastLapAt = 0L
+    private lateinit var stepTracker: StepTracker
+    private var stepsAtLastLap = 0
+    private var stepsTotal = 0
 
     private var isReconnectScheduled = false
     private val pendingReconnectRunnable = Runnable { reconnectNow() }
@@ -93,6 +97,9 @@ class BleService : Service() {
         settings = HrSettings(applicationContext)
         zoneCalculator = PulseZoneCalculator(settings.maxHr, settings.rhr)
         bluetoothAdapter = (getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        stepTracker = StepTracker(applicationContext).apply {
+            onSteps = { value -> BleStateHolder.onStepsChanged(value, isRecording) }
+        }
         createNotificationChannel()
         registerReceiver(bluetoothStateReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
     }
@@ -471,8 +478,29 @@ class BleService : Service() {
             lastLapAt = start
             isRecording = true
             sampleCount = 0
+            stepsAtLastLap = 0
+            stepsTotal = 0
+            startStepTracking()
             BleStateHolder.startSession(id, start)
             ensureForegroundNotification()
+        }
+    }
+
+    /**
+     * Starts step counting only when the platform allows it: step sensors are silent on
+     * Android 10+ without ACTIVITY_RECOGNITION. A refusal is not an error — laps are then
+     * stored without steps and cadence.
+     */
+    private fun startStepTracking() {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) return
+        try {
+            stepTracker.start()
+        } catch (_: Exception) {
         }
     }
 
@@ -493,7 +521,11 @@ class BleService : Service() {
         val from = if (lastLapAt > 0L) lastLapAt else sessionStartedAt
         val split = (now - from).coerceAtLeast(0L)
         lastLapAt = now
-        BleStateHolder.onLapMarked(lapNumber, split)
+        // Steps are read before the state update so the notification shows this lap's cadence.
+        val lapSteps = (stepTracker.steps - stepsAtLastLap).coerceAtLeast(0)
+        stepsAtLastLap = stepTracker.steps
+        val cadence = Cadence.spm(lapSteps, split)
+        BleStateHolder.onLapMarked(lapNumber, split, lapSteps, cadence)
         updateForegroundNotification(
             BleStateHolder.state.value.currentHr ?: 0,
             BleStateHolder.state.value.currentZone
@@ -517,7 +549,9 @@ class BleService : Service() {
                         elapsedMs = elapsed,
                         splitMs = split,
                         distanceMeters = distance,
-                        avgHr = avg
+                        avgHr = avg,
+                        steps = lapSteps,
+                        cadenceSpm = cadence
                     )
                 )
             } catch (_: Exception) {
@@ -531,6 +565,8 @@ class BleService : Service() {
         val sid = sessionId ?: return
         val endedAt = System.currentTimeMillis()
         val startedAt = sessionStartedAt
+        stepsTotal = stepTracker.steps
+        stepTracker.stop()
         BleStateHolder.update { it.copy(isRecording = false) }
 
         scope.launch {
@@ -557,7 +593,8 @@ class BleService : Service() {
                 avgHr = avg,
                 maxHr = max,
                 sampleCount = records.size,
-                csvPath = csvPath
+                csvPath = csvPath,
+                stepsTotal = stepsTotal
             )
             if (records.isNotEmpty() && HealthConnectManager.isAvailable(applicationContext)) {
                 val ok = HealthConnectManager.syncSession(

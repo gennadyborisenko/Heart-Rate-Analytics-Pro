@@ -140,6 +140,8 @@
     <string name="detail_laps_summary">%1$d · %2$s</string>
     <string name="detail_laps_none">未标记圈</string>
     <string name="lap_row">第 %1$d 圈 · %2$s · 平均 %3$d 次/分</string>
+    <string name="lap_row_cadence">第 %1$d 圈 · %2$s · %3$d 次/分 · %4$d 步 · %5$d 步/分</string>
+    <string name="detail_steps">%1$d 步</string>
     <string name="share_laps">分享圈数据</string>
     <string name="kcal_value">%1$d 千卡</string>
     <string name="detail_meta_with_kcal">%1$s · %2$d 条记录 · %3$s</string>

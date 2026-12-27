@@ -155,7 +155,28 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    /**
+     * Step sensors need ACTIVITY_RECOGNITION on Android 10+. The permission is optional:
+     * a refusal only means laps are recorded without steps and cadence.
+     */
+    private val activityRecognitionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { startWorkoutAfterHealth() }
+
     private fun startWorkoutWithHealthPermission() {
+        val needsStepPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsStepPermission) {
+            activityRecognitionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            return
+        }
+        startWorkoutAfterHealth()
+    }
+
+    private fun startWorkoutAfterHealth() {
         if (!HealthConnectManager.isAvailable(this)) {
             BleService.startSession(this)
             return
