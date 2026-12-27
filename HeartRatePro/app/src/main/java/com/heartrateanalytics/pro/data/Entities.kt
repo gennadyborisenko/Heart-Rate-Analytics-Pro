@@ -53,3 +53,21 @@ data class SessionSummary(
     val session: SessionEntity,
     val sampleCount: Int
 )
+
+/**
+ * One calibration run: a distance that was known in advance (a stadium lap, a measured
+ * loop) divided by the steps the pedometer counted on it. Several entries let the app
+ * learn the user's step length instead of guessing it from height.
+ */
+@Entity(tableName = "step_calibrations")
+data class StepCalibration(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val createdAt: Long,
+    /** Session this calibration was taken from, or null when entered by hand. */
+    val sessionId: Long? = null,
+    val distanceMeters: Int,
+    val steps: Int,
+    val durationMs: Long = 0L,
+    val cadenceSpm: Int = 0
+)

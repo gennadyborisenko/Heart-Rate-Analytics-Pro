@@ -147,6 +147,21 @@
     <string name="detail_meta_with_kcal">%1$s · %2$d records · %3$s</string>
 
     <!-- App language -->
+    <string name="stride_title">Step length</string>
+    <string name="stride_value">%1$s m · runs: %2$d</string>
+    <string name="stride_none">not set — calibrate on a track</string>
+    <string name="stride_info">≈ %1$s by steps · step %2$s m</string>
+    <string name="stride_calibrated">calibrated</string>
+    <string name="stride_help">Step length = known distance ÷ steps. Average %1$s m over %2$d runs, spread ±%3$s m. More runs at different paces make the distance estimate tighter.</string>
+    <string name="stride_help_empty">Run a workout on a track with a known lap length, open it in the details and tap “Set exact distance”.</string>
+    <string name="calibrate_action">Set exact distance</string>
+    <string name="calibrate_dialog_title">Exact distance, m</string>
+    <string name="calibrate_message">How many metres did you cover in this workout? On a track that is laps × lap length.</string>
+    <string name="calibrate_hint">e.g. 3200</string>
+    <string name="calibrate_save">Save</string>
+    <string name="calibrate_saved">Step length: %1$s m</string>
+    <string name="calibrate_invalid">Enter the distance in metres</string>
+    <string name="clear_calibrations">Reset</string>
     <string name="theme_title">Appearance</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>

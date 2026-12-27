@@ -170,6 +170,21 @@
     <string name="distance_km">%1$.2f км</string>
     <string name="distance_m">%1$d м</string>
     <string name="chart_legend_pulse">Пульс</string>
+    <string name="stride_title">Длина шага</string>
+    <string name="stride_value">%1$s м · калибровок: %2$d</string>
+    <string name="stride_none">не задана — откалибруйте на стадионе</string>
+    <string name="stride_info">≈ %1$s по шагам · шаг %2$s м</string>
+    <string name="stride_calibrated">калибровка</string>
+    <string name="stride_help">Шаг = известное расстояние ÷ шаги. Средний шаг %1$s м по %2$d калибровкам, разброс ±%3$s м. Чем больше замеров на разных скоростях, тем точнее дистанция.</string>
+    <string name="stride_help_empty">Проведите тренировку на стадионе с известной длиной круга, откройте её в деталях и нажмите «Указать точное расстояние».</string>
+    <string name="calibrate_action">Указать точное расстояние</string>
+    <string name="calibrate_dialog_title">Точное расстояние, м</string>
+    <string name="calibrate_message">Сколько метров вы прошли за эту тренировку? На стадионе это число кругов × длина круга.</string>
+    <string name="calibrate_hint">например, 3200</string>
+    <string name="calibrate_save">Сохранить</string>
+    <string name="calibrate_saved">Длина шага: %1$s м</string>
+    <string name="calibrate_invalid">Введите расстояние в метрах</string>
+    <string name="clear_calibrations">Сбросить</string>
     <string name="theme_title">Тема оформления</string>
     <string name="theme_system">Как в системе</string>
     <string name="theme_light">Светлая</string>

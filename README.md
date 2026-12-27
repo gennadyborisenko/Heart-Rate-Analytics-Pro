@@ -51,6 +51,19 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
 * Lap CSV gained `Steps` and `Cadence` columns; the detail screen shows
   «N шагов · M шаг/мин» per lap and the total in the header.
 
+## Learned step length (calibration)
+
+* `StrideLength` turns steps into distance: a calibration run is `known distance / steps`, and
+  several runs give a distance-weighted mean plus a spread. With 3+ runs whose cadence differs by
+  at least 12 spm it also fits `step = intercept + slope · cadence` (slope must be positive,
+  below 0.02 m/spm, r² ≥ 0.3), otherwise it stays with the flat mean.
+* Runs with fewer than 100 steps or an impossible step length (outside 0.35–2.5 m) are ignored.
+* The user marks a workout as a calibration in the detail screen («Указать точное расстояние»):
+  on a stadium he enters the real distance (laps × lap length), the app divides it by that
+  session's steps and stores it in `step_calibrations` (Room v4).
+* The profile shows the learned step length and the number of runs, with a reset action; the
+  detail screen shows the distance implied by the model («≈ 3,2 км по шагам»).
+
 ## Profile and zones
 
 * `ProfileActivity` opens automatically on first launch and from the main screen

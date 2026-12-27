@@ -26,6 +26,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.roundToInt
+import com.heartrateanalytics.pro.data.SessionEntity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class DetailActivity : BaseActivity() {
 
@@ -109,7 +111,84 @@ class DetailActivity : BaseActivity() {
         }
         ChartHelper.renderSession(binding.chartDetail, records)
         renderLaps(laps)
+        renderStride(session)
     }
+
+    /**
+     * Shows the distance implied by the learned step length and lets the user mark this workout
+     * as a calibration run: on a stadium lap the distance is known exactly, so steps turn into a
+     * measured step length.
+     */
+    private fun renderStride(session: SessionEntity) {
+        lifecycleScope.launch {
+            val model = viewModel.strideModel()
+            val calibrated = viewModel.calibrationFor(session.id)
+            val hasSteps = session.stepsTotal > 0
+            binding.btnCalibrate.visibility = if (hasSteps) View.VISIBLE else View.GONE
+            when {
+                model == null || !hasSteps -> {
+                    binding.tvStrideInfo.visibility = View.GONE
+                }
+                else -> {
+                    val distance = model.distanceMeters(session.stepsTotal)
+                    val text = getString(
+                        R.string.stride_info,
+                        UiText.distance(this@DetailActivity, distance),
+                        formatStep(model.stepLength)
+                    )
+                    binding.tvStrideInfo.text = if (calibrated != null) {
+                        text + " · " + getString(R.string.stride_calibrated)
+                    } else {
+                        text
+                    }
+                    binding.tvStrideInfo.visibility = View.VISIBLE
+                }
+            }
+            binding.btnCalibrate.setOnClickListener { showCalibrationDialog(session) }
+        }
+    }
+
+    private fun showCalibrationDialog(session: SessionEntity) {
+        val density = resources.displayMetrics.density
+        val input = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.calibrate_hint)
+            setPadding((20 * density).toInt(), (16 * density).toInt(), (20 * density).toInt(), (8 * density).toInt())
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.calibrate_dialog_title)
+            .setMessage(R.string.calibrate_message)
+            .setView(input)
+            .setPositiveButton(R.string.calibrate_save) { _, _ ->
+                val meters = input.text.toString().trim().toIntOrNull()
+                if (meters == null || meters <= 0) {
+                    Toast.makeText(this, R.string.calibrate_invalid, Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    viewModel.saveCalibration(
+                        sessionId = session.id,
+                        distanceMeters = meters,
+                        steps = session.stepsTotal,
+                        durationMs = (session.endedAt - session.startedAt).coerceAtLeast(0L)
+                    )
+                    val model = viewModel.strideModel()
+                    if (model != null) {
+                        Toast.makeText(
+                            this@DetailActivity,
+                            getString(R.string.calibrate_saved, formatStep(model.stepLength)),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    renderStride(session)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun formatStep(meters: Double): String =
+        String.format(resources.configuration.locales[0], "%.2f", meters)
 
     private fun buildZoneDistribution(
         records: List<HeartRateRecord>,

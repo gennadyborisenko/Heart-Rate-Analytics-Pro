@@ -12,6 +12,10 @@ import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.databinding.ActivityProfileBinding
 import com.heartrateanalytics.pro.util.ActivityLevel
 import com.heartrateanalytics.pro.util.HrSettings
+import androidx.lifecycle.lifecycleScope
+import com.heartrateanalytics.pro.data.AppDatabase
+import com.heartrateanalytics.pro.util.StrideLength
+import kotlinx.coroutines.launch
 import com.heartrateanalytics.pro.util.ThemePrefs
 import com.heartrateanalytics.pro.util.PulseZoneCalculator
 
@@ -60,6 +64,7 @@ class ProfileActivity : BaseActivity() {
         }
         binding.cardLanguage.setOnClickListener { showLanguageDialog() }
         binding.cardTheme.setOnClickListener { showThemeDialog() }
+        binding.cardStride.setOnClickListener { showStrideDialog() }
         updatePreview()
     }
 
@@ -67,7 +72,56 @@ class ProfileActivity : BaseActivity() {
         super.onResume()
         binding.tvLanguageValue.text = currentLanguageLabel()
         binding.tvThemeValue.text = currentThemeLabel()
+        renderStride()
     }
+
+    private fun strideModelOf(calibrations: List<com.heartrateanalytics.pro.data.StepCalibration>) =
+        StrideLength.model(calibrations.map { StrideLength.Sample(it.distanceMeters, it.steps, it.cadenceSpm) })
+
+    private fun renderStride() {
+        lifecycleScope.launch {
+            val calibrations = AppDatabase.getInstance(applicationContext).hrDao().getCalibrations()
+            val model = strideModelOf(calibrations)
+            binding.tvStrideValue.text = if (model == null) {
+                getString(R.string.stride_none)
+            } else {
+                getString(R.string.stride_value, formatStep(model.stepLength), model.samples)
+            }
+        }
+    }
+
+    private fun showStrideDialog() {
+        lifecycleScope.launch {
+            val dao = AppDatabase.getInstance(applicationContext).hrDao()
+            val model = strideModelOf(dao.getCalibrations())
+            val message = if (model == null) {
+                getString(R.string.stride_help_empty)
+            } else {
+                getString(
+                    R.string.stride_help,
+                    formatStep(model.stepLength),
+                    model.samples,
+                    formatStep(model.spread)
+                )
+            }
+            val builder = MaterialAlertDialogBuilder(this@ProfileActivity)
+                .setTitle(R.string.stride_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.close, null)
+            if (model != null) {
+                builder.setNeutralButton(R.string.clear_calibrations) { _, _ ->
+                    lifecycleScope.launch {
+                        dao.clearCalibrations()
+                        renderStride()
+                    }
+                }
+            }
+            builder.show()
+        }
+    }
+
+    private fun formatStep(meters: Double): String =
+        String.format(resources.configuration.locales[0], "%.2f", meters)
 
     private fun currentThemeLabel(): String = when (ThemePrefs.mode(this)) {
         ThemePrefs.LIGHT -> getString(R.string.theme_light)

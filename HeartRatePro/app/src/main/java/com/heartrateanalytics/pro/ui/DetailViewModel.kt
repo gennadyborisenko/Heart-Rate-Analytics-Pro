@@ -7,7 +7,10 @@ import com.heartrateanalytics.pro.data.AppDatabase
 import com.heartrateanalytics.pro.data.HeartRateRecord
 import com.heartrateanalytics.pro.data.LapEntity
 import com.heartrateanalytics.pro.data.SessionEntity
+import com.heartrateanalytics.pro.data.StepCalibration
+import com.heartrateanalytics.pro.util.Cadence
 import com.heartrateanalytics.pro.util.HrSettings
+import com.heartrateanalytics.pro.util.StrideLength
 import com.heartrateanalytics.pro.util.TrainingFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +43,35 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
                 laps = laps
             )
         }
+    }
+
+    /** Learned step length from every calibration run so far. */
+    suspend fun strideModel(): StrideLength.Model? =
+        StrideLength.model(
+            db.hrDao().getCalibrations().map {
+                StrideLength.Sample(it.distanceMeters, it.steps, it.cadenceSpm)
+            }
+        )
+
+    suspend fun calibrationFor(sessionId: Long): StepCalibration? =
+        db.hrDao().getCalibrationForSession(sessionId)
+
+    /**
+     * Stores a calibration for this session: the distance is what the user actually covered
+     * (a measured stadium loop), the steps come from the pedometer.
+     */
+    suspend fun saveCalibration(sessionId: Long, distanceMeters: Int, steps: Int, durationMs: Long) {
+        val cadence = Cadence.average(steps, durationMs)
+        db.hrDao().insertCalibration(
+            StepCalibration(
+                createdAt = System.currentTimeMillis(),
+                sessionId = sessionId,
+                distanceMeters = distanceMeters,
+                steps = steps,
+                durationMs = durationMs,
+                cadenceSpm = cadence
+            )
+        )
     }
 
     /**

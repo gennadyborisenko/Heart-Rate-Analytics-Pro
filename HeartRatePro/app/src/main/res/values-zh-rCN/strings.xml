@@ -147,6 +147,21 @@
     <string name="detail_meta_with_kcal">%1$s · %2$d 条记录 · %3$s</string>
 
     <!-- App language -->
+    <string name="stride_title">步长</string>
+    <string name="stride_value">%1$s 米 · 校准 %2$d 次</string>
+    <string name="stride_none">未设置 — 请在跑道上校准</string>
+    <string name="stride_info">按步数 ≈ %1$s · 步长 %2$s 米</string>
+    <string name="stride_calibrated">已校准</string>
+    <string name="stride_help">步长 = 已知距离 ÷ 步数。%2$d 次校准的平均值 %1$s 米，离散 ±%3$s 米。不同速度的校准越多，距离越准。</string>
+    <string name="stride_help_empty">在已知圈长的跑道上完成一次训练，打开详情并点击“设置准确距离”。</string>
+    <string name="calibrate_action">设置准确距离</string>
+    <string name="calibrate_dialog_title">准确距离，米</string>
+    <string name="calibrate_message">本次训练你跑了多少米？在跑道上就是圈数 × 圈长。</string>
+    <string name="calibrate_hint">例如 3200</string>
+    <string name="calibrate_save">保存</string>
+    <string name="calibrate_saved">步长：%1$s 米</string>
+    <string name="calibrate_invalid">请输入以米为单位的距离</string>
+    <string name="clear_calibrations">重置</string>
     <string name="theme_title">外观主题</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>

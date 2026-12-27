@@ -78,4 +78,21 @@ interface HrDao {
 
     @Query("DELETE FROM laps WHERE sessionId = :sessionId")
     suspend fun deleteLaps(sessionId: Long)
+
+    // ---- Step calibration ----
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCalibration(calibration: StepCalibration): Long
+
+    @Query("SELECT * FROM step_calibrations ORDER BY createdAt DESC")
+    suspend fun getCalibrations(): List<StepCalibration>
+
+    @Query("SELECT * FROM step_calibrations ORDER BY createdAt DESC")
+    fun observeCalibrations(): Flow<List<StepCalibration>>
+
+    @Query("SELECT * FROM step_calibrations WHERE sessionId = :sessionId LIMIT 1")
+    suspend fun getCalibrationForSession(sessionId: Long): StepCalibration?
+
+    @Query("DELETE FROM step_calibrations")
+    suspend fun clearCalibrations()
 }
