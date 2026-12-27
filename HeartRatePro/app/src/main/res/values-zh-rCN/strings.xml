@@ -147,6 +147,10 @@
     <string name="detail_meta_with_kcal">%1$s · %2$d 条记录 · %3$s</string>
 
     <!-- App language -->
+    <string name="theme_title">外观主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
     <string name="language_title">界面语言</string>
     <string name="language_system">跟随系统</string>
 

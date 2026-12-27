@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark palette: Google Health / Material You dark surfaces. -->
+    <color name="bg_screen">#101114</color>
+    <color name="surface">#1B1C1F</color>
+    <color name="primary">#8AB4F8</color>
+    <color name="on_primary">#0B1B2B</color>
+    <color name="primary_dark">#AECBFA</color>
+    <color name="primary_container">#243A66</color>
+    <color name="on_primary_container">#D3E3FD</color>
+    <color name="secondary">#81C995</color>
+    <color name="secondary_container">#1E3A28</color>
+    <color name="on_secondary_container">#CEEAD6</color>
+    <color name="text_primary">#E8EAED</color>
+    <color name="text_secondary">#B0B6BD</color>
+    <color name="stroke">#2E3135</color>
+    <color name="danger">#F28B82</color>
+
+    <color name="zone_0">#9AA0A6</color>
+    <color name="zone_1">#81C995</color>
+    <color name="zone_2">#8AB4F8</color>
+    <color name="zone_3">#FDD663</color>
+    <color name="zone_4">#FCAD70</color>
+    <color name="zone_5">#F28B82</color>
+
+    <color name="chart_line">#8AB4F8</color>
+    <color name="chart_grid">#2E3135</color>
+    <color name="chart_text">#9AA0A6</color>
+</resources>

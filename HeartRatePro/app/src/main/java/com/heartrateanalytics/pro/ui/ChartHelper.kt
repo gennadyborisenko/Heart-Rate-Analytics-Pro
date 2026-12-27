@@ -1,6 +1,7 @@
 package com.heartrateanalytics.pro.ui
 
 import android.graphics.Color
+import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.Description
 import com.github.mikephil.charting.components.Legend
@@ -15,15 +16,20 @@ import com.heartrateanalytics.pro.service.SamplePoint
 
 object ChartHelper {
 
-    private val lineColor = Color.parseColor("#1A73E8")
-    private val gridColor = Color.parseColor("#E8EAED")
-    private val textColor = Color.parseColor("#5F6368")
+    private fun lineColor(chart: LineChart): Int =
+        ContextCompat.getColor(chart.context, R.color.chart_line)
+
+    private fun gridColor(chart: LineChart): Int =
+        ContextCompat.getColor(chart.context, R.color.chart_grid)
+
+    private fun textColor(chart: LineChart): Int =
+        ContextCompat.getColor(chart.context, R.color.chart_text)
 
     fun setupChart(chart: LineChart) {
         chart.apply {
             description = Description().apply { text = "" }
             setNoDataText(context.getString(R.string.no_chart_data))
-            setNoDataTextColor(textColor)
+            setNoDataTextColor(textColor(chart))
             setTouchEnabled(false)
             setDrawGridBackground(false)
             setDrawBorders(false)
@@ -31,20 +37,20 @@ object ChartHelper {
             axisRight.isEnabled = false
 
             axisLeft.apply {
-                this.textColor = textColor
+                this.textColor = textColor(chart)
                 this.textSize = 10f
-                this.gridColor = gridColor
-                this.axisLineColor = gridColor
+                this.gridColor = gridColor(chart)
+                this.axisLineColor = gridColor(chart)
                 setDrawAxisLine(false)
                 setLabelCount(5, true)
             }
 
             xAxis.apply {
                 position = XAxis.XAxisPosition.BOTTOM
-                this.textColor = textColor
+                this.textColor = textColor(chart)
                 this.textSize = 10f
-                this.gridColor = gridColor
-                this.axisLineColor = gridColor
+                this.gridColor = gridColor(chart)
+                this.axisLineColor = gridColor(chart)
                 setDrawGridLines(false)
                 setDrawAxisLine(true)
                 granularity = 1f
@@ -64,13 +70,13 @@ object ChartHelper {
             Entry(index.toFloat(), p.hr.toFloat(), p.zone)
         }
         val dataSet = LineDataSet(entries, chart.context.getString(R.string.chart_legend_pulse)).apply {
-            color = lineColor
+            color = lineColor(chart)
             lineWidth = 2.5f
             setDrawCircles(false)
             setDrawValues(false)
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawFilled(true)
-            fillColor = lineColor
+            fillColor = lineColor(chart)
             fillAlpha = 30
         }
         chart.data = LineData(dataSet)
@@ -110,13 +116,13 @@ object ChartHelper {
             Entry(index.toFloat(), r.heartRate.toFloat(), r.zone)
         }
         val dataSet = LineDataSet(entries, chart.context.getString(R.string.chart_legend_pulse)).apply {
-            color = lineColor
+            color = lineColor(chart)
             lineWidth = 2f
             setDrawCircles(false)
             setDrawValues(false)
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawFilled(true)
-            fillColor = lineColor
+            fillColor = lineColor(chart)
             fillAlpha = 30
         }
         chart.data = LineData(dataSet)

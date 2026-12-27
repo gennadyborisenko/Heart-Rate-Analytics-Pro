@@ -27,6 +27,18 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
 └── util/      HrSettings, PulseZoneCalculator, HealthConnectManager, CsvExporter
 ```
 
+## Appearance
+
+* Light and dark palettes live in `values/colors.xml` and `values-night/colors.xml`; the theme
+  parent is `Theme.Material3.DayNight.NoActionBar`, so every `@color/…` reference flips with the
+  system setting.
+* `ThemePrefs` stores System / Light / Dark and applies it through
+  `AppCompatDelegate.setDefaultNightMode` in `BaseActivity` before `enableEdgeToEdge()`, so the
+  window is decorated with the right palette and system-bar icons get the matching contrast.
+* The choice is picked in the profile («Тема оформления»), next to the language row.
+* Chart colours are read from resources (`chart_line`, `chart_grid`, `chart_text`), and the zone
+  chip picks a dark or white label from the WCAG luminance of its background colour.
+
 ## Steps and cadence
 
 * `StepTracker` prefers the hardware pedometer (`TYPE_STEP_COUNTER`, then

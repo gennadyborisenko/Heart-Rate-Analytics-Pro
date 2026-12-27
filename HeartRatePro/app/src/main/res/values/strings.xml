@@ -170,6 +170,10 @@
     <string name="distance_km">%1$.2f км</string>
     <string name="distance_m">%1$d м</string>
     <string name="chart_legend_pulse">Пульс</string>
+    <string name="theme_title">Тема оформления</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
     <string name="language_title">Язык интерфейса</string>
     <string name="language_system">Как в системе</string>
 </resources>

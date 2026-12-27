@@ -12,6 +12,7 @@ import com.heartrateanalytics.pro.R
 import com.heartrateanalytics.pro.databinding.ActivityProfileBinding
 import com.heartrateanalytics.pro.util.ActivityLevel
 import com.heartrateanalytics.pro.util.HrSettings
+import com.heartrateanalytics.pro.util.ThemePrefs
 import com.heartrateanalytics.pro.util.PulseZoneCalculator
 
 /**
@@ -58,12 +59,39 @@ class ProfileActivity : BaseActivity() {
             startActivity(Intent(this, RemoteHelpActivity::class.java))
         }
         binding.cardLanguage.setOnClickListener { showLanguageDialog() }
+        binding.cardTheme.setOnClickListener { showThemeDialog() }
         updatePreview()
     }
 
     override fun onResume() {
         super.onResume()
         binding.tvLanguageValue.text = currentLanguageLabel()
+        binding.tvThemeValue.text = currentThemeLabel()
+    }
+
+    private fun currentThemeLabel(): String = when (ThemePrefs.mode(this)) {
+        ThemePrefs.LIGHT -> getString(R.string.theme_light)
+        ThemePrefs.DARK -> getString(R.string.theme_dark)
+        else -> getString(R.string.theme_system)
+    }
+
+    private fun showThemeDialog() {
+        val modes = intArrayOf(ThemePrefs.SYSTEM, ThemePrefs.LIGHT, ThemePrefs.DARK)
+        val labels = arrayOf(
+            getString(R.string.theme_system),
+            getString(R.string.theme_light),
+            getString(R.string.theme_dark)
+        )
+        val selected = modes.indexOf(ThemePrefs.mode(this)).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.theme_title)
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                ThemePrefs.setMode(this, modes[which])
+                binding.tvThemeValue.text = currentThemeLabel()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun currentLanguageLabel(): String {

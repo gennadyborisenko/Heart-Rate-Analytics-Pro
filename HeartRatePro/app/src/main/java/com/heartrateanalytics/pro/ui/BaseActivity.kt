@@ -5,6 +5,7 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import com.heartrateanalytics.pro.util.ThemePrefs
 import androidx.core.view.WindowInsetsCompat
 
 /**
@@ -18,6 +19,9 @@ import androidx.core.view.WindowInsetsCompat
 abstract class BaseActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Night mode has to be chosen before the window is decorated, otherwise the first
+        // frame flashes the previous palette.
+        ThemePrefs.apply(ThemePrefs.mode(this))
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
     }

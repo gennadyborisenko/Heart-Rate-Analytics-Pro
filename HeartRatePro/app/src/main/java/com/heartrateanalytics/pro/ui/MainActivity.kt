@@ -4,6 +4,7 @@ import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -208,6 +209,29 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    /**
+     * Paints the zone chip with the zone colour and picks a readable label colour: the zone
+     * palette contains both light (grey, yellow) and dark (blue, red) colours, so a fixed white
+     * label was unreadable in half of the cases — and worse in the dark theme.
+     */
+    private fun applyZonePill(colorRes: Int) {
+        val color = ContextCompat.getColor(this, colorRes)
+        binding.tvZone.backgroundTintList = android.content.res.ColorStateList.valueOf(color)
+        binding.tvZone.setTextColor(if (isLightColor(color)) DARK_TEXT else WHITE_TEXT)
+    }
+
+    /** Relative luminance per WCAG; the zone colours are flat, so a threshold is enough. */
+    private fun isLightColor(color: Int): Boolean {
+        fun channel(c: Int): Double {
+            val v = c / 255.0
+            return if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        val luminance = 0.2126 * channel(Color.red(color)) +
+            0.7152 * channel(Color.green(color)) +
+            0.0722 * channel(Color.blue(color))
+        return luminance > 0.33
+    }
+
     private fun renderState() {
         val state = BleStateHolder.state.value
         val samples = BleStateHolder.liveSamples.value
@@ -248,15 +272,11 @@ class MainActivity : BaseActivity() {
         if (hr != null) {
             val zone = state.currentZone
             binding.tvZone.text = UiText.zoneLabel(this, zone)
-            binding.tvZone.backgroundTintList = ContextCompat.getColorStateList(
-                this,
-                zoneColorRes(zone)
-            )
+            applyZonePill(zoneColorRes(zone))
             binding.tvZoneRange.text = UiText.zoneRange(this, zoneCalc, zone)
         } else {
             binding.tvZone.text = getString(R.string.zone_none)
-            binding.tvZone.backgroundTintList =
-                ContextCompat.getColorStateList(this, R.color.zone_0)
+            applyZonePill(R.color.zone_0)
             binding.tvZoneRange.text = ""
         }
 
@@ -476,6 +496,9 @@ class MainActivity : BaseActivity() {
     }
 
     companion object {
+        private val WHITE_TEXT = 0xFFFFFFFF.toInt()
+        private val DARK_TEXT = 0xFF202124.toInt()
+
         /** Keys sent by BLE camera remotes / selfie shutters that pair as HID keyboards. */
         private val LAP_KEYS = setOf(
             KeyEvent.KEYCODE_VOLUME_UP,
