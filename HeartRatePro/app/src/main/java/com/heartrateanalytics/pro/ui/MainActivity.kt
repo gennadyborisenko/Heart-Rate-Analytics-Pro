@@ -29,6 +29,7 @@ import com.heartrateanalytics.pro.service.HeartRateServiceUuids
 import com.heartrateanalytics.pro.util.CsvExporter
 import com.heartrateanalytics.pro.util.HealthConnectManager
 import com.heartrateanalytics.pro.util.HrSettings
+import com.heartrateanalytics.pro.util.LapKeyPolicy
 import kotlinx.coroutines.launch
 
 class MainActivity : BaseActivity() {
@@ -105,18 +106,32 @@ class MainActivity : BaseActivity() {
         renderState()
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        // BLE camera remotes (selfie shutters) pair as HID keyboards and send
-        // volume/enter keys; while recording we treat them as "mark lap".
-        if (HrSettings(this).lapKeyEnabled &&
-            BleStateHolder.state.value.isRecording &&
-            keyCode in LAP_KEYS &&
-            (event?.repeatCount ?: 0) == 0
-        ) {
-            BleService.markLap(this)
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
+    /**
+     * Selfie remotes pair as HID keyboards and send VOLUME_UP/VOLUME_DOWN. The system changes
+     * media volume on the key *down*, and the release still goes to the volume controller, so
+     * consuming the event only in `onKeyDown` let the volume move anyway — and it moved the
+     * music the user was listening to. Intercepting in `dispatchKeyEvent` and swallowing both
+     * ACTION_DOWN (with repeats) and ACTION_UP keeps the volume slider untouched while the lap
+     * is marked.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isLapRemoteKey(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun isLapRemoteKey(event: KeyEvent): Boolean {
+        val decision = LapKeyPolicy.decide(
+            action = event.action,
+            keyCode = event.keyCode,
+            repeatCount = event.repeatCount,
+            modifiers = event.modifiers,
+            lapKeyEnabled = HrSettings(this).lapKeyEnabled,
+            recording = BleStateHolder.state.value.isRecording,
+            editingText = currentFocus is android.widget.EditText,
+            dialogOpen = deviceDialog?.isShowing == true
+        )
+        if (decision.markLap) BleService.markLap(this)
+        return decision.consume
     }
 
     private fun setupListeners() {
@@ -499,14 +514,5 @@ class MainActivity : BaseActivity() {
         private val WHITE_TEXT = 0xFFFFFFFF.toInt()
         private val DARK_TEXT = 0xFF202124.toInt()
 
-        /** Keys sent by BLE camera remotes / selfie shutters that pair as HID keyboards. */
-        private val LAP_KEYS = setOf(
-            KeyEvent.KEYCODE_VOLUME_UP,
-            KeyEvent.KEYCODE_VOLUME_DOWN,
-            KeyEvent.KEYCODE_ENTER,
-            KeyEvent.KEYCODE_HEADSETHOOK,
-            KeyEvent.KEYCODE_CAMERA,
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-        )
     }
 }

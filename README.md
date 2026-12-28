@@ -46,6 +46,10 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
   accelerometer when a device has neither, so cadence stays available on budget phones.
 * Steps are counted only during a workout; each lap stores its own step count and
   `cadence = steps / split · 60` (spm). The session keeps the total.
+* Remote keys (volume/enter/camera/headset) are decided by `LapKeyPolicy`: while a workout is
+  recording the Activity consumes **both** the down and the up event, so pressing the remote no
+  longer changes media volume while music is playing. Keys fall through when the workout is
+  stopped, the switch is off, a dialog is open or a text field has focus.
 * `ACTIVITY_RECOGNITION` is requested when the workout starts. Refusing it is not fatal:
   the workout runs, laps are stored without steps, and the CSV columns stay `0`.
 * Lap CSV gained `Steps` and `Cadence` columns; the detail screen shows
