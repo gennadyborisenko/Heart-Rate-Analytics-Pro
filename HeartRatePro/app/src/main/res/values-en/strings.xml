@@ -192,4 +192,19 @@
     <string name="remote_help_faq_title">If it does not work</string>
     <string name="remote_help_faq_body">• The remote is not found in Bluetooth — switch the iOS/Android mode on the remote itself, check the battery and move closer.\n• A press changes volume but no lap appears — enable the switch in the profile and make sure the workout has already started.\n• Nothing happens — the phone must be unlocked and the app on screen: Android does not deliver these presses to background apps.\n• Do not connect the remote in the app as a heart-rate sensor — it only sends button presses.\n• Non-standard button code — tell us the remote model and we will add it.\n• Music gets quieter or louder on a press — make sure the workout is running and the app is on screen; when the app is in the background Android gives the keys to the system. Switching the remote to Enter mode (the iOS/Android switch on its body) also helps.</string>
     <string name="remote_help_done">Got it</string>
+
+    <string name="remote_help_lock_title">Remote with the screen locked</string>
+    <string name="remote_help_lock_body">By default Android hands a locked phone\'s key presses to the system: the volume moves and no lap is marked. The "Remote buttons" service catches the press before the system does, so the remote marks laps on a locked screen too and the music stays at the same volume.
+
+• The service stays off until you turn it on yourself, and it only works during a workout.
+• It does not read the screen or any text — only volume, Enter, camera and headset button presses.
+• While the app is open, the app itself handles the presses; the service takes over when the screen is locked or the app is in the background.
+• You can turn it off at any time in the same accessibility settings.</string>
+    <string name="remote_help_lock_status_on">Service is on</string>
+    <string name="remote_help_lock_status_off">Service is off</string>
+    <string name="remote_help_lock_open">Open accessibility settings</string>
+    <string name="remote_help_lock_hint_off">Find "Heart Rate Pro" → "Remote buttons" in the list and switch it on.</string>
+    <string name="remote_help_lock_hint_on">Done: the remote marks laps on a locked screen as well.</string>
+    <string name="a11y_service_label">Remote buttons</string>
+    <string name="a11y_service_description">Marks laps with a Bluetooth remote button during a workout, including with the screen locked. The screen is not read and no events are collected.</string>
 </resources>

@@ -46,6 +46,12 @@ HeartRatePro/app/src/main/java/com/heartrateanalytics/pro/
   accelerometer when a device has neither, so cadence stays available on budget phones.
 * Steps are counted only during a workout; each lap stores its own step count and
   `cadence = steps / split · 60` (spm). The session keeps the total.
+* `LapAccessibilityService` is an optional, off-by-default accessibility service
+  (`flagRequestFilterKeyEvents`, no window content, no event collection) that lets the same remote
+  mark laps with the screen locked, where Android would otherwise hand the keys to the keyguard.
+  It steps aside whenever one of our Activities is in front (`UiPresence`), so dialog and text-field
+  exceptions stay in the Activity. The guide screen shows the live state and opens the system
+  accessibility settings.
 * Remote keys (volume/enter/camera/headset) are decided by `LapKeyPolicy`: while a workout is
   recording the Activity consumes **both** the down and the up event, so pressing the remote no
   longer changes media volume while music is playing. Keys fall through when the workout is

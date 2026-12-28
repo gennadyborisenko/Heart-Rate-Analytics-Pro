@@ -192,4 +192,19 @@
     <string name="remote_help_faq_title">如果不起作用</string>
     <string name="remote_help_faq_body">• 蓝牙里找不到遥控器 — 切换遥控器上的 iOS/Android 模式，检查电池并靠近手机。\n• 按键只改音量、不记圈 — 在个人资料里打开开关，并确认训练已经开始。\n• 完全没反应 — 手机需解锁且应用在前台：Android 不会把这类按键送给后台应用。\n• 不要把遥控器当作心率传感器在应用里连接，它只发送按键。\n• 按键代码不标准 — 告诉我们遥控器型号，我们会加入支持列表。\n• 按键会改变音乐音量 — 确认训练已开始且应用在屏幕上；应用在后台时系统会接管按键。也可把遥控器切到 Enter 模式（机身上的 iOS/Android 开关）。</string>
     <string name="remote_help_done">知道了</string>
+
+    <string name="remote_help_lock_title">锁屏时使用遥控器</string>
+    <string name="remote_help_lock_body">默认情况下，Android 会把锁屏手机上的按键交给系统：音量变了，圈却没有记上。「遥控器按键」服务会先于系统截获按键，因此锁屏时也能记圈，音乐音量也不会改变。
+
+• 该服务默认关闭，只有你手动开启后才生效，且仅在训练期间工作。
+• 它不读取屏幕和文字，只处理音量、Enter、相机和耳机按键。
+• 应用在前台时由应用自己处理按键；锁屏或应用在后台时才由服务接管。
+• 随时可以在同一处无障碍设置中关闭。</string>
+    <string name="remote_help_lock_status_on">服务已开启</string>
+    <string name="remote_help_lock_status_off">服务已关闭</string>
+    <string name="remote_help_lock_open">打开无障碍设置</string>
+    <string name="remote_help_lock_hint_off">在列表中找到「Heart Rate Pro」→「遥控器按键」并开启。</string>
+    <string name="remote_help_lock_hint_on">完成：锁屏时遥控器也能记圈。</string>
+    <string name="a11y_service_label">遥控器按键</string>
+    <string name="a11y_service_description">训练期间用蓝牙遥控器按键记圈，包括锁屏状态。不读取屏幕，不收集事件。</string>
 </resources>

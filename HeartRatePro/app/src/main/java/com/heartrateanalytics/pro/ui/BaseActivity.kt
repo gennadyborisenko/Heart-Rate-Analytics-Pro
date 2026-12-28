@@ -6,6 +6,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import com.heartrateanalytics.pro.util.ThemePrefs
+import com.heartrateanalytics.pro.util.UiPresence
 import androidx.core.view.WindowInsetsCompat
 
 /**
@@ -24,6 +25,17 @@ abstract class BaseActivity : AppCompatActivity() {
         ThemePrefs.apply(ThemePrefs.mode(this))
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The accessibility lap service steps aside while a screen of ours is in front.
+        UiPresence.onResume()
+    }
+
+    override fun onPause() {
+        UiPresence.onPause()
+        super.onPause()
     }
 
     protected fun applySystemBarInsets(root: View) {
